@@ -58,6 +58,24 @@ def double_selection_sort(arr: list) -> list:
     return a
 
 
+def selection_sort_metrics(nums: List[int]) -> tuple[int, int]:
+    """Return (comparisons, swaps) performed while sorting a copy of nums."""
+    arr = nums[:]
+    n = len(arr)
+    comparisons = 0
+    swaps = 0
+    for i in range(n):
+        min_idx = i
+        for j in range(i + 1, n):
+            comparisons += 1
+            if arr[j] < arr[min_idx]:
+                min_idx = j
+        if min_idx != i:
+            arr[i], arr[min_idx] = arr[min_idx], arr[i]
+            swaps += 1
+    return (comparisons, swaps)
+
+
 if __name__ == "__main__":
     print("=" * 50)
     print("Running Problem 38: Selection Sort Tests")
@@ -75,9 +93,11 @@ if __name__ == "__main__":
 
     for nums, expected in test_cases:
         res = selection_sort(nums)
-        print(f"Input:  {nums}")
-        print(f"Sorted: {res} | Expected: {expected}")
         assert res == expected, f"Failed for {nums}"
         assert double_selection_sort(nums) == expected
 
-    print("\n[PASS] All Selection Sort tests passed successfully!")
+    # For n=5 already sorted: comparisons = 4+3+2+1 = 10, swaps = 0
+    assert selection_sort_metrics([1, 2, 3, 4, 5]) == (10, 0)
+    assert selection_sort_metrics([5, 4, 3, 2, 1]) == (10, 2)
+
+    print("[PASS] All Selection Sort tests passed successfully!")
