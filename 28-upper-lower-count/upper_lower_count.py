@@ -44,6 +44,28 @@ def count_detailed_categories(s: str) -> dict[str, int]:
     return stats
 
 
+def swap_case_manual(text: str) -> str:
+    """Toggle case of ASCII alphabetic characters using ord/chr offset."""
+    result = []
+    for ch in text:
+        if "a" <= ch <= "z":
+            result.append(chr(ord(ch) - 32))
+        elif "A" <= ch <= "Z":
+            result.append(chr(ord(ch) + 32))
+        else:
+            result.append(ch)
+    return "".join(result)
+
+
+def uppercase_ratio(text: str) -> float:
+    """Return proportion of alphabetic characters that are uppercase."""
+    counts = count_case(text)
+    total_alpha = counts["uppercase"] + counts["lowercase"]
+    if total_alpha == 0:
+        return 0.0
+    return round(counts["uppercase"] / total_alpha, 4)
+
+
 if __name__ == "__main__":
     print("=" * 50)
     print("Running Problem 28: Upper/Lower Count Tests")
@@ -60,10 +82,12 @@ if __name__ == "__main__":
 
     for s, expected in test_cases:
         res = count_case(s)
-        print(f"Input: '{s}'")
-        print(f"  -> Counts: {res} | Expected: {expected}")
         assert res == expected, f"Failed for '{s}'"
     d_stats = count_detailed_categories("Hello 123!")
     assert d_stats["uppercase"] == 1 and d_stats["lowercase"] == 4 and d_stats["digits"] == 3
 
-    print("\n[PASS] All Upper/Lower Count tests passed successfully!")
+    assert swap_case_manual("Hello World! 123") == "hELLO wORLD! 123"
+    assert uppercase_ratio("Hello World! 123") == 0.2
+    assert uppercase_ratio("12345") == 0.0
+
+    print("[PASS] All Upper/Lower Count tests passed successfully!")
