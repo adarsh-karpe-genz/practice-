@@ -16,7 +16,7 @@ Key Insight: s2 is a rotation of s1 if and only if s2 is a substring of s1+s1.
 Concepts:
 - String concatenation trick: s1 + s1
 - Substring check with `in` operator
-- Length check as a prerequisite
+- Directional string rotation utility
 """
 
 def is_rotation(s1: str, s2: str) -> bool:
@@ -29,12 +29,25 @@ def is_rotation(s1: str, s2: str) -> bool:
 
 
 def rotation_offset(s1: str, s2: str) -> int:
-    """Return index offset k such that s1 rotated by k equals s2, or -1 if not rotations."""
+    """Return index offset k such that s1 rotated left by k equals s2, or -1 if not rotations."""
     if len(s1) != len(s2) or not s1:
         return 0 if s1 == s2 else -1
     doubled = s1 + s1
     idx = doubled.find(s2)
     return idx if (0 <= idx < len(s1)) else -1
+
+
+def rotate_string(s: str, k: int, direction: str = "left") -> str:
+    """Rotate string s by k positions to the 'left' or 'right'."""
+    if not s:
+        return s
+    k %= len(s)
+    if direction == "left":
+        return s[k:] + s[:k]
+    elif direction == "right":
+        return s[-k:] + s[:-k] if k else s
+    else:
+        raise ValueError("direction must be 'left' or 'right'")
 
 
 if __name__ == "__main__":
@@ -55,9 +68,12 @@ if __name__ == "__main__":
 
     for s1, s2, expected in test_cases:
         res = is_rotation(s1, s2)
-        print(f"s1='{s1}', s2='{s2}' -> Rotation? {res} | Expected: {expected}")
         assert res == expected, f"Failed for s1='{s1}', s2='{s2}'"
     assert rotation_offset("waterbottle", "erbottlewat") == 3
     assert rotation_offset("abc", "bca") == 1
 
-    print("\n[PASS] All String Rotation tests passed successfully!")
+    assert rotate_string("abcde", 2, "left") == "cdeab"
+    assert rotate_string("abcde", 2, "right") == "deabc"
+    assert rotation_offset("abcde", rotate_string("abcde", 3, "left")) == 3
+
+    print("[PASS] All String Rotation tests passed successfully!")
