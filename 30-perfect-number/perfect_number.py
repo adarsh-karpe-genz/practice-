@@ -19,20 +19,36 @@ Concepts:
 import math
 
 
+def proper_divisor_sum(n: int) -> int:
+    """Compute the sum of proper divisors of positive integer n in O(sqrt(n))."""
+    if n < 2:
+        return 0
+    divisor_sum = 1
+    for i in range(2, int(math.isqrt(n)) + 1):
+        if n % i == 0:
+            divisor_sum += i
+            if i != n // i:
+                divisor_sum += n // i
+    return divisor_sum
+
+
 def is_perfect_number(n: int) -> bool:
     """Check if n is a perfect number using O(sqrt(N)) divisor search."""
     if n < 2:
         return False
+    return proper_divisor_sum(n) == n
 
-    divisor_sum = 1  # 1 is always a proper divisor for n >= 2
 
-    for i in range(2, int(math.isqrt(n)) + 1):
-        if n % i == 0:
-            divisor_sum += i
-            if i != n // i:  # Avoid double-counting perfect square divisors
-                divisor_sum += n // i
-
-    return divisor_sum == n
+def classify_aliquot_sum(n: int) -> str:
+    """Classify integer n >= 2 as 'perfect', 'abundant', or 'deficient'."""
+    if n < 1:
+        raise ValueError("Input must be a positive integer.")
+    if n == 1:
+        return "deficient"
+    s = proper_divisor_sum(n)
+    if s == n:
+        return "perfect"
+    return "abundant" if s > n else "deficient"
 
 
 def generate_even_perfect_number(p: int) -> int | None:
@@ -44,7 +60,7 @@ def generate_even_perfect_number(p: int) -> int | None:
             if k % d == 0:
                 return False
         return True
-    
+
     if not _is_prime(p):
         return None
     mersenne = (1 << p) - 1
@@ -71,11 +87,13 @@ if __name__ == "__main__":
 
     for num, expected in test_cases:
         res = is_perfect_number(num)
-        status = "[OK]" if res == expected else "[FAIL]"
-        print(f"{status} {num:5d} -> Perfect? {res:<5} | Expected: {expected}")
         assert res == expected, f"Failed for {num}"
     assert generate_even_perfect_number(2) == 6
     assert generate_even_perfect_number(3) == 28
     assert generate_even_perfect_number(5) == 496
 
-    print("\n[PASS] All Perfect Number tests passed successfully!")
+    assert classify_aliquot_sum(6) == "perfect"
+    assert classify_aliquot_sum(12) == "abundant"
+    assert classify_aliquot_sum(8) == "deficient"
+
+    print("[PASS] All Perfect Number tests passed successfully!")
