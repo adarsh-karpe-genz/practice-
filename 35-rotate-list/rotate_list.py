@@ -56,6 +56,18 @@ def rotate_left(nums: list, k: int) -> list:
     return nums[k:] + nums[:k]
 
 
+def are_cyclic_rotations(a: list, b: list) -> bool:
+    """Check whether list b can be formed by any cyclic shift of list a."""
+    if len(a) != len(b):
+        return False
+    if not a:
+        return True
+    for k in range(len(a)):
+        if rotate_left(a, k) == b:
+            return True
+    return False
+
+
 if __name__ == "__main__":
     print("=" * 50)
     print("Running Problem 35: Rotate List Tests")
@@ -73,9 +85,11 @@ if __name__ == "__main__":
     for nums, k, expected in test_cases:
         r1 = rotate_right_slicing(nums, k)
         r2 = rotate_right_reversal(nums, k)
-        print(f"nums={nums}, k={k} -> {r1} | Expected: {expected}")
         assert r1 == expected, f"Slicing failed for {nums}, k={k}"
         assert r2 == expected, f"Reversal failed for {nums}, k={k}"
     assert rotate_left([1, 2, 3, 4, 5], 2) == [3, 4, 5, 1, 2]
 
-    print("\n[PASS] All Rotate List tests passed successfully!")
+    assert are_cyclic_rotations([1, 2, 3, 4], [3, 4, 1, 2]) is True
+    assert are_cyclic_rotations([1, 2, 3, 4], [4, 3, 2, 1]) is False
+
+    print("[PASS] All Rotate List tests passed successfully!")
