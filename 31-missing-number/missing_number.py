@@ -43,6 +43,25 @@ def missing_in_arithmetic_progression(arr: list[int]) -> int | None:
     return None
 
 
+def find_missing_and_duplicate(nums: List[int]) -> tuple[int, int]:
+    """
+    For an array of length n containing integers from 1..n where one number
+    is duplicated and one is missing, return (duplicate, missing) in O(N) time.
+    """
+    n = len(nums)
+    seen = set()
+    duplicate = -1
+    actual_sum = 0
+    for x in nums:
+        if x in seen:
+            duplicate = x
+        seen.add(x)
+        actual_sum += x
+    expected_sum = n * (n + 1) // 2
+    missing = expected_sum - (actual_sum - duplicate)
+    return (duplicate, missing)
+
+
 if __name__ == "__main__":
     print("=" * 50)
     print("Running Problem 31: Missing Number Tests")
@@ -59,10 +78,12 @@ if __name__ == "__main__":
     for nums, expected in test_cases:
         r1 = missing_number_gauss(nums)
         r2 = missing_number_xor(nums)
-        print(f"Array: {nums} -> Missing: {r1} | Expected: {expected}")
         assert r1 == expected, f"Gauss failed for {nums}"
         assert r2 == expected, f"XOR failed for {nums}"
     assert missing_in_arithmetic_progression([2, 4, 8, 10]) == 6
     assert missing_in_arithmetic_progression([1, 4, 7, 13]) == 10
 
-    print("\n[PASS] All Missing Number tests passed successfully!")
+    assert find_missing_and_duplicate([1, 2, 2, 4]) == (2, 3)
+    assert find_missing_and_duplicate([3, 1, 3, 4, 2]) == (3, 5)
+
+    print("[PASS] All Missing Number tests passed successfully!")
