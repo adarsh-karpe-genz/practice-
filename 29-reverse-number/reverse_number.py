@@ -46,6 +46,13 @@ def reverse_number_32bit(n: int) -> int:
     return rev
 
 
+def is_numeric_palindrome(n: int) -> bool:
+    """Check whether integer n is a palindrome using arithmetic reversal only."""
+    if n < 0:
+        return False
+    return n == reverse_number_math(n)
+
+
 if __name__ == "__main__":
     print("=" * 50)
     print("Running Problem 29: Reverse Number Tests")
@@ -64,10 +71,14 @@ if __name__ == "__main__":
     for num, expected in test_cases:
         r1 = reverse_number_math(num)
         r2 = reverse_number_string(num)
-        print(f"Input: {num:6d} -> Reversed: {r1:6d} | Expected: {expected:6d}")
         assert r1 == expected, f"Math method failed for {num}"
         assert r2 == expected, f"String method failed for {num}"
-    assert reverse_number_32bit(1534236469) == 0  # overflows 32-bit int
+    assert reverse_number_32bit(1534236469) == 0
     assert reverse_number_32bit(123) == 321
 
-    print("\n[PASS] All Reverse Number tests passed successfully!")
+    assert is_numeric_palindrome(12321) is True
+    assert is_numeric_palindrome(0) is True
+    assert is_numeric_palindrome(-121) is False
+    assert is_numeric_palindrome(120) is False
+
+    print("[PASS] All Reverse Number tests passed successfully!")
