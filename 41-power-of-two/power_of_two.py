@@ -15,7 +15,7 @@ Examples:
 Concepts:
 - Bit manipulation trick: n & (n - 1) == 0  (clears lowest set bit)
 - Division loop: keep dividing by 2 while even
-- math.log2 formula check
+- math.log2 formula check & generalized base power check
 """
 
 import math
@@ -50,6 +50,22 @@ def next_power_of_two(n: int) -> int:
     return 1 << (n - 1).bit_length()
 
 
+def power_of_two_exponent(n: int) -> int | None:
+    """Return k if n == 2^k, otherwise None."""
+    if not is_power_of_two_bitwise(n):
+        return None
+    return n.bit_length() - 1
+
+
+def is_power_of_base(n: int, base: int) -> bool:
+    """Generalized check determining whether n == base^k for some integer k >= 0."""
+    if n < 1 or base < 2:
+        return n == 1 and base == 1
+    while n % base == 0:
+        n //= base
+    return n == 1
+
+
 if __name__ == "__main__":
     print("=" * 50)
     print("Running Problem 41: Power of Two Tests")
@@ -72,7 +88,6 @@ if __name__ == "__main__":
         r1 = is_power_of_two_bitwise(n)
         r2 = is_power_of_two_loop(n)
         r3 = is_power_of_two_math(n)
-        print(f"n={n:6d} -> Power of 2? {r1} | Expected: {expected}")
         assert r1 == expected, f"Bitwise failed for {n}"
         assert r2 == expected, f"Loop failed for {n}"
         assert r3 == expected, f"Math failed for {n}"
@@ -80,4 +95,10 @@ if __name__ == "__main__":
     assert next_power_of_two(16) == 16
     assert next_power_of_two(17) == 32
 
-    print("\n[PASS] All Power of Two tests passed successfully!")
+    assert power_of_two_exponent(1024) == 10
+    assert power_of_two_exponent(1) == 0
+    assert power_of_two_exponent(18) is None
+    assert is_power_of_base(27, 3) is True
+    assert is_power_of_base(12, 3) is False
+
+    print("[PASS] All Power of Two tests passed successfully!")
