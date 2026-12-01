@@ -14,11 +14,12 @@ Examples:
 
 Concepts:
 - Python set operations: & (intersection), | (union)
-- Manual loop with membership check (in) for O(N*M) approach
+- Multiset intersection preserving multiplicity
 - Sorted output for consistent results
 """
 
 from typing import List
+from collections import Counter
 
 
 def intersection(list1: List[int], list2: List[int]) -> List[int]:
@@ -37,6 +38,15 @@ def symmetric_difference(list1: list, list2: list) -> list:
     return [x for x in list1 if x not in s2] + [x for x in list2 if x not in s1]
 
 
+def multiset_intersection(list1: List[int], list2: List[int]) -> List[int]:
+    """Return sorted intersection preserving minimum duplicate multiplicity."""
+    counts = Counter(list1) & Counter(list2)
+    result = []
+    for elem in sorted(counts):
+        result.extend([elem] * counts[elem])
+    return result
+
+
 if __name__ == "__main__":
     print("=" * 50)
     print("Running Problem 42: Intersection & Union Tests")
@@ -53,11 +63,10 @@ if __name__ == "__main__":
     for l1, l2, exp_inter, exp_union in test_cases:
         res_inter = intersection(l1, l2)
         res_union = union(l1, l2)
-        print(f"list1={l1}, list2={l2}")
-        print(f"  Intersection: {res_inter} | Expected: {exp_inter}")
-        print(f"  Union:        {res_union} | Expected: {exp_union}")
-        assert res_inter == exp_inter, f"Intersection failed"
-        assert res_union == exp_union, f"Union failed"
+        assert res_inter == exp_inter, "Intersection failed"
+        assert res_union == exp_union, "Union failed"
     assert symmetric_difference([1, 2, 3], [2, 3, 4]) == [1, 4]
+    assert multiset_intersection([1, 2, 2, 1], [2, 2]) == [2, 2]
+    assert multiset_intersection([4, 9, 5], [9, 4, 9, 8, 4]) == [4, 9]
 
-    print("\n[PASS] All Intersection & Union tests passed successfully!")
+    print("[PASS] All Intersection & Union tests passed successfully!")
