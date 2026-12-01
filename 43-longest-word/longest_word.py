@@ -11,9 +11,10 @@ Example: "The quick brown fox jumped over the lazy dog" -> "jumped"
 Concepts:
 - String cleaning / splitting with str.split()
 - Built-in max() with key=len
-- Iterative comparison pattern
+- Word length distribution analytics
 """
 
+import re
 import string
 
 
@@ -22,7 +23,6 @@ def find_longest_word(sentence: str) -> str:
     if not sentence.strip():
         return ""
 
-    # Remove punctuation
     translator = str.maketrans("", "", string.punctuation)
     clean_sentence = sentence.translate(translator)
 
@@ -33,8 +33,6 @@ def find_longest_word(sentence: str) -> str:
     return max(words, key=len)
 
 
-import re
-
 def find_all_longest_words(sentence: str) -> list[str]:
     """Return all words tied for maximum length after removing punctuation."""
     words = re.findall(r'[a-zA-Z0-9]+', sentence)
@@ -42,6 +40,16 @@ def find_all_longest_words(sentence: str) -> list[str]:
         return []
     max_len = max(len(w) for w in words)
     return [w for w in words if len(w) == max_len]
+
+
+def word_length_distribution(sentence: str) -> dict[int, int]:
+    """Return a sorted dictionary mapping word length to number of words of that length."""
+    words = re.findall(r'[a-zA-Z0-9]+', sentence)
+    dist: dict[int, int] = {}
+    for w in words:
+        length = len(w)
+        dist[length] = dist.get(length, 0) + 1
+    return dict(sorted(dist.items()))
 
 
 if __name__ == "__main__":
@@ -60,8 +68,10 @@ if __name__ == "__main__":
 
     for s, expected in test_cases:
         res = find_longest_word(s)
-        print(f"Input: '{s}' -> Longest: '{res}' | Expected: '{expected}'")
         assert res == expected, f"Failed for '{s}'"
     assert find_all_longest_words("The quick brown fox jumps") == ["quick", "brown", "jumps"]
 
-    print("\n[PASS] All Longest Word tests passed successfully!")
+    dist = word_length_distribution("The quick brown fox")
+    assert dist == {3: 2, 5: 2}
+
+    print("[PASS] All Longest Word tests passed successfully!")
