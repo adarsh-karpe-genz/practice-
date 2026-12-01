@@ -13,10 +13,11 @@ Example:
 Concepts:
 - Two-pointer technique for linear merge (O(M+N) time, O(M+N) space)
 - Handling remaining elements after one list is exhausted
-- Pythonic sorted() merge as a shortcut
+- K-way heap merge & median calculation
 """
 
 from typing import List
+import heapq
 
 
 def merge_sorted_two_pointers(list1: List[int], list2: List[int]) -> List[int]:
@@ -32,7 +33,6 @@ def merge_sorted_two_pointers(list1: List[int], list2: List[int]) -> List[int]:
             merged.append(list2[j])
             j += 1
 
-    # Append remaining elements
     merged.extend(list1[i:])
     merged.extend(list2[j:])
     return merged
@@ -42,8 +42,6 @@ def merge_sorted_pythonic(list1: List[int], list2: List[int]) -> List[int]:
     """Method 2: Pythonic approach using sorted()"""
     return sorted(list1 + list2)
 
-
-import heapq
 
 def merge_k_sorted_lists(lists: list[list[int]]) -> list[int]:
     """Merge k sorted lists into a single sorted list using heapq."""
@@ -59,6 +57,18 @@ def merge_k_sorted_lists(lists: list[list[int]]) -> list[int]:
             next_val = lists[list_idx][elem_idx + 1]
             heapq.heappush(min_heap, (next_val, list_idx, elem_idx + 1))
     return merged
+
+
+def median_of_two_sorted_lists(list1: List[int], list2: List[int]) -> float:
+    """Compute the exact median value of two sorted lists combined."""
+    merged = merge_sorted_two_pointers(list1, list2)
+    if not merged:
+        raise ValueError("Both lists cannot be empty.")
+    n = len(merged)
+    mid = n // 2
+    if n % 2 == 1:
+        return float(merged[mid])
+    return (merged[mid - 1] + merged[mid]) / 2.0
 
 
 if __name__ == "__main__":
@@ -78,9 +88,11 @@ if __name__ == "__main__":
     for l1, l2, expected in test_cases:
         r1 = merge_sorted_two_pointers(l1, l2)
         r2 = merge_sorted_pythonic(l1, l2)
-        print(f"list1={l1}, list2={l2} -> {r1} | Expected: {expected}")
-        assert r1 == expected, f"Two-pointer failed"
-        assert r2 == expected, f"Pythonic failed"
+        assert r1 == expected, "Two-pointer failed"
+        assert r2 == expected, "Pythonic failed"
     assert merge_k_sorted_lists([[1, 4, 7], [2, 5, 8], [3, 6, 9]]) == list(range(1, 10))
 
-    print("\n[PASS] All Merge Sorted Lists tests passed successfully!")
+    assert median_of_two_sorted_lists([1, 3], [2]) == 2.0
+    assert median_of_two_sorted_lists([1, 2], [3, 4]) == 2.5
+
+    print("[PASS] All Merge Sorted Lists tests passed successfully!")
