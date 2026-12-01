@@ -13,7 +13,7 @@ Examples:
 Concepts:
 - Lookup tables (lists and dictionaries)
 - Integer division // and modulo % to extract hundreds/tens/ones digits
-- String joining and formatting
+- Inverse English word parsing
 """
 
 ONES = [
@@ -50,7 +50,9 @@ def number_to_words(n: int) -> str:
 
 
 def number_to_words_extended(num: int) -> str:
-    """Extended number to words supporting negative numbers and values up to thousands."""
+    """Extended number to words supporting zero, negative numbers, and thousands."""
+    if num == 0:
+        return "zero"
     if num < 0:
         return f"minus {number_to_words_extended(-num)}"
     if num >= 1000:
@@ -59,6 +61,39 @@ def number_to_words_extended(num: int) -> str:
         t_word = f"{number_to_words(thousands)} thousand"
         return f"{t_word} {number_to_words(rem)}" if rem else t_word
     return number_to_words(num)
+
+
+def words_to_number(text: str) -> int:
+    """Parse English number words (0..999999) back into an integer."""
+    word_map = {w: i for i, w in enumerate(ONES) if w}
+    word_map["zero"] = 0
+    for i, w in enumerate(TENS):
+        if w:
+            word_map[w] = i * 10
+
+    tokens = text.lower().strip().split()
+    if not tokens:
+        raise ValueError("Empty input")
+    negative = False
+    if tokens[0] == "minus":
+        negative = True
+        tokens = tokens[1:]
+
+    total = 0
+    current = 0
+    for tok in tokens:
+        if tok == "hundred":
+            current *= 100
+        elif tok == "thousand":
+            total += current * 1000
+            current = 0
+        elif tok in word_map:
+            current += word_map[tok]
+        else:
+            raise ValueError(f"Unknown number word: {tok}")
+
+    result = total + current
+    return -result if negative else result
 
 
 if __name__ == "__main__":
@@ -79,10 +114,13 @@ if __name__ == "__main__":
 
     for num, expected in test_cases:
         res = number_to_words(num)
-        print(f"{num:4d} -> '{res}' | Expected: '{expected}'")
         assert res == expected, f"Failed for {num}: got '{res}'"
+        assert words_to_number(res) == num
+    assert number_to_words_extended(0) == "zero"
     assert number_to_words_extended(-42) == "minus forty two"
     assert number_to_words_extended(1000) == "one thousand"
     assert number_to_words_extended(2026) == "two thousand twenty six"
+    assert words_to_number("two thousand twenty six") == 2026
+    assert words_to_number("minus forty two") == -42
 
-    print("\n[PASS] All Number to Words tests passed successfully!")
+    print("[PASS] All Number to Words tests passed successfully!")
