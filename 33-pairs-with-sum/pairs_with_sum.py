@@ -51,6 +51,20 @@ def find_pairs_two_pointer(sorted_nums: list[int], target: int) -> list[tuple[in
     return sorted(list(pairs))
 
 
+def count_pairs_with_sum(nums: List[int], target: int) -> int:
+    """
+    Count total index pairs (i, j) with i < j such that nums[i] + nums[j] == target.
+    Handles duplicate values in O(N) time using a frequency map.
+    """
+    freq: dict[int, int] = {}
+    count = 0
+    for num in nums:
+        complement = target - num
+        count += freq.get(complement, 0)
+        freq[num] = freq.get(num, 0) + 1
+    return count
+
+
 if __name__ == "__main__":
     print("=" * 50)
     print("Running Problem 33: Pairs with Sum Tests")
@@ -66,9 +80,11 @@ if __name__ == "__main__":
 
     for nums, target, expected in test_cases:
         res = find_pairs_with_sum(nums, target)
-        print(f"nums={nums}, target={target}")
-        print(f"  -> Pairs: {res} | Expected: {expected}")
         assert res == expected, f"Failed for {nums}, target={target}"
     assert find_pairs_two_pointer([1, 2, 3, 4, 5], 6) == [(1, 5), (2, 4)]
 
-    print("\n[PASS] All Pairs with Sum tests passed successfully!")
+    # Count pairs with duplicates: [1, 5, 7, -1, 5] target=6 -> (1,5), (1,5), (7,-1) => 3
+    assert count_pairs_with_sum([1, 5, 7, -1, 5], 6) == 3
+    assert count_pairs_with_sum([1, 1, 1, 1], 2) == 6
+
+    print("[PASS] All Pairs with Sum tests passed successfully!")
