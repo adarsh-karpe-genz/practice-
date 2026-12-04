@@ -13,8 +13,8 @@ Example:
 
 Concepts:
 - Set intersection operation set.intersection() or &
-- Type conversions (list to set and back)
-- Sorting the final result
+- Three-pointer sorted intersection
+- Generalized k-list intersection
 """
 
 from typing import List
@@ -45,6 +45,18 @@ def common_in_three_sorted(l1: list, l2: list, l3: list) -> list:
     return common
 
 
+def common_in_k_lists(lists: List[List[int]]) -> List[int]:
+    """Return sorted unique elements common to all k input lists."""
+    if not lists:
+        return []
+    common = set(lists[0])
+    for lst in lists[1:]:
+        common &= set(lst)
+        if not common:
+            return []
+    return sorted(common)
+
+
 if __name__ == "__main__":
     print("=" * 50)
     print("Running Problem 47: Common in Three Lists Tests")
@@ -54,14 +66,13 @@ if __name__ == "__main__":
     l2 = [6, 7, 20, 80, 100]
     l3 = [3, 4, 15, 20, 30, 70, 80, 120]
     res = common_in_three_lists(l1, l2, l3)
-    print(f"Common: {res} | Expected: [20, 80]")
     assert res == [20, 80]
 
-    # No common elements
     assert common_in_three_lists([1, 2], [3, 4], [5, 6]) == []
-
-    # All identical
     assert common_in_three_lists([1, 2, 3], [1, 2, 3], [1, 2, 3]) == [1, 2, 3]
     assert common_in_three_sorted([1, 5, 10, 20], [5, 10, 20], [5, 20]) == [5, 20]
 
-    print("\n[PASS] All Common in Three Lists tests passed successfully!")
+    assert common_in_k_lists([l1, l2, l3, [20, 80, 90]]) == [20, 80]
+    assert common_in_k_lists([]) == []
+
+    print("[PASS] All Common in Three Lists tests passed successfully!")
