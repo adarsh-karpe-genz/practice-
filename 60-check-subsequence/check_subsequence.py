@@ -11,8 +11,10 @@ Example: s = "axc", t = "ahbgdc" -> False
 
 Concepts:
 - Two pointers technique O(len(t))
-- Early exit when all characters in `s` are matched
+- Subsequence match index extraction
+- Dynamic programming distinct subsequence counting
 """
+
 
 def is_subsequence(s: str, t: str) -> bool:
     """Check if s is a subsequence of t using two pointers."""
@@ -38,6 +40,21 @@ def find_subsequence_indices(s: str, t: str) -> list[int] | None:
     return indices
 
 
+def count_distinct_subsequences(s: str, t: str) -> int:
+    """
+    Count the number of distinct subsequences of t that equal s using DP.
+    Time Complexity: O(len(s) * len(t)), Space Complexity: O(len(s)).
+    """
+    m, n = len(s), len(t)
+    dp = [0] * (m + 1)
+    dp[0] = 1
+    for ch in t:
+        for i in range(m, 0, -1):
+            if s[i - 1] == ch:
+                dp[i] += dp[i - 1]
+    return dp[m]
+
+
 if __name__ == "__main__":
     print("=" * 50)
     print("Running Problem 60: Check Subsequence Tests")
@@ -52,9 +69,10 @@ if __name__ == "__main__":
     ]
 
     for s, t, expected in test_cases:
-        res = is_subsequence(s, t)
-        print(f"s='{s}', t='{t}' -> Is Subsequence? {res} | Expected: {expected}")
-        assert res == expected, f"Failed for s='{s}', t='{t}'"
+        assert is_subsequence(s, t) == expected, f"Failed for s='{s}', t='{t}'"
     assert find_subsequence_indices("ace", "abcde") == [0, 2, 4]
 
-    print("\n[PASS] All Check Subsequence tests passed successfully!")
+    assert count_distinct_subsequences("rabbit", "rabbbit") == 3
+    assert count_distinct_subsequences("bag", "babgbag") == 5
+
+    print("[PASS] All Check Subsequence tests passed successfully!")
