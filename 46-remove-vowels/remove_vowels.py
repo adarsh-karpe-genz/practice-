@@ -10,8 +10,11 @@ Example: "Hello World" -> "Hll Wrld"
 Concepts:
 - Membership checking using sets for O(1) lookup
 - List comprehension and str.join()
-- String filtering
+- String filtering & regular expressions
 """
+
+import re
+
 
 def remove_vowels(text: str) -> str:
     """Remove all vowels from a string."""
@@ -19,11 +22,21 @@ def remove_vowels(text: str) -> str:
     return "".join(ch for ch in text if ch not in vowels)
 
 
-import re
-
 def remove_vowels_regex(s: str) -> str:
     """Remove vowels from string using regular expressions."""
     return re.sub(r'[aeiouAEIOU]', '', s)
+
+
+def extract_vowels_only(text: str) -> str:
+    """Return only the vowels from text in their original order."""
+    vowels = set("aeiouAEIOU")
+    return "".join(ch for ch in text if ch in vowels)
+
+
+def remove_vowels_with_count(text: str) -> tuple[str, int]:
+    """Remove vowels and return (filtered_string, number_of_removed_vowels)."""
+    filtered = remove_vowels(text)
+    return (filtered, len(text) - len(filtered))
 
 
 if __name__ == "__main__":
@@ -42,8 +55,10 @@ if __name__ == "__main__":
 
     for s, expected in test_cases:
         res = remove_vowels(s)
-        print(f"Input: '{s}' -> Result: '{res}' | Expected: '{expected}'")
         assert res == expected, f"Failed for '{s}'"
         assert remove_vowels_regex(s) == expected
 
-    print("\n[PASS] All Remove Vowels tests passed successfully!")
+    assert extract_vowels_only("Hello World") == "eoo"
+    assert remove_vowels_with_count("Hello World") == ("Hll Wrld", 3)
+
+    print("[PASS] All Remove Vowels tests passed successfully!")
