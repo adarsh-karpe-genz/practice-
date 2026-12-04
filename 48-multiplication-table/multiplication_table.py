@@ -11,10 +11,10 @@ Example: n = 5 -> [5, 10, 15, 20, 25, 30, 35, 40, 45, 50]
 Concepts:
 - For loops with range(1, 11)
 - String formatting with f-strings
-- List comprehensions
+- Arithmetic series closed-form validation
 """
 
-from typing import List
+from typing import List, Generator
 
 
 def get_multiplication_table(n: int, up_to: int = 10) -> List[int]:
@@ -32,20 +32,32 @@ def multiplication_matrix(size: int) -> list[list[int]]:
     return [[i * j for j in range(1, size + 1)] for i in range(1, size + 1)]
 
 
+def multiplication_table_generator(n: int, up_to: int = 10) -> Generator[int, None, None]:
+    """Yield multiples of n lazily from 1 to up_to."""
+    for i in range(1, up_to + 1):
+        yield n * i
+
+
+def sum_of_multiplication_table(n: int, up_to: int = 10) -> int:
+    """Compute sum of n * 1 + n * 2 + ... + n * up_to in O(1) time."""
+    if up_to <= 0:
+        return 0
+    return n * (up_to * (up_to + 1) // 2)
+
+
 if __name__ == "__main__":
     print("=" * 50)
     print("Running Problem 48: Multiplication Table Tests")
     print("=" * 50)
 
-    table_5 = get_multiplication_table(5)
-    expected_5 = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50]
-    print(f"Multiples of 5: {table_5}")
-    assert table_5 == expected_5
+    expected_raw = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50]
+    raw = get_multiplication_table(5)
+    assert raw == expected_raw
+    assert list(multiplication_table_generator(5)) == expected_raw
+    assert sum_of_multiplication_table(5, 10) == sum(expected_raw) == 275
 
-    formatted = format_multiplication_table(3, up_to=3)
-    assert formatted == ["3 x 1 = 3", "3 x 2 = 6", "3 x 3 = 9"]
-    for line in formatted:
-        print(f"  {line}")
-
+    formatted = format_multiplication_table(5, 3)
+    assert formatted == ["5 x 1 = 5", "5 x 2 = 10", "5 x 3 = 15"]
     assert multiplication_matrix(3) == [[1, 2, 3], [2, 4, 6], [3, 6, 9]]
-    print("\n[PASS] All Multiplication Table tests passed successfully!")
+
+    print("[PASS] All Multiplication Table tests passed successfully!")
