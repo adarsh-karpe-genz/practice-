@@ -14,9 +14,9 @@ Transposed:
    [3, 6]]
 
 Concepts:
-- Nested list comprehension
-- zip(*matrix) Pythonic unpacking trick
-- Matrix dimensions and row/column indexing
+- Nested list comprehension & zip(*matrix)
+- In-place square matrix transposition
+- 90-degree clockwise rotation via transpose + row reverse
 """
 
 from typing import List
@@ -46,6 +46,19 @@ def transpose_square_in_place(matrix: list[list]) -> list[list]:
     return matrix
 
 
+def is_symmetric_matrix(matrix: List[List[int]]) -> bool:
+    """Check if square matrix equals its own transpose (M == M^T)."""
+    if not matrix or len(matrix) != len(matrix[0]):
+        return False
+    return matrix == transpose_matrix_zip(matrix)
+
+
+def rotate_matrix_90_clockwise(matrix: List[List[int]]) -> List[List[int]]:
+    """Rotate an n x n matrix 90 degrees clockwise using transpose and row reversal."""
+    transposed = transpose_matrix_zip(matrix)
+    return [list(reversed(row)) for row in transposed]
+
+
 if __name__ == "__main__":
     print("=" * 50)
     print("Running Problem 49: Matrix Transpose Tests")
@@ -63,17 +76,17 @@ if __name__ == "__main__":
 
     r1 = transpose_matrix_comprehension(test_matrix)
     r2 = transpose_matrix_zip(test_matrix)
-    print(f"Original: {test_matrix}")
-    print(f"Transposed (Comp): {r1}")
-    print(f"Transposed (Zip):  {r2}")
     assert r1 == expected
     assert r2 == expected
 
-    # Square matrix
     sq = [[1, 2], [3, 4]]
     assert transpose_matrix_zip(sq) == [[1, 3], [2, 4]]
     m = [[1, 2], [3, 4]]
     transpose_square_in_place(m)
     assert m == [[1, 3], [2, 4]]
 
-    print("\n[PASS] All Matrix Transpose tests passed successfully!")
+    assert is_symmetric_matrix([[1, 2], [2, 1]]) is True
+    assert is_symmetric_matrix([[1, 2], [3, 4]]) is False
+    assert rotate_matrix_90_clockwise([[1, 2], [3, 4]]) == [[3, 1], [4, 2]]
+
+    print("[PASS] All Matrix Transpose tests passed successfully!")
