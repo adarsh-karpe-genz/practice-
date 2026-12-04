@@ -1,22 +1,21 @@
 """
-Problem 50: Decimal to Binary and Binary to Decimal Converter
+Problem 50: Binary <-> Decimal Converter
 Difficulty: Beginner / Easy
 
 Problem Statement:
-Convert a non-negative integer from Decimal to Binary representation (as a string)
-and from Binary (string) back to Decimal integer.
-Example:
-  Decimal 10 -> Binary "1010"
-  Binary "1010" -> Decimal 10
+Convert positive integers between Binary (Base-2 string) and Decimal (Base-10 int)
+without relying solely on built-in bin() / int(..., 2) shortcuts.
+Also support generalized arbitrary base conversions up to Base-16.
 
 Concepts:
-- Repeated division by 2 and remainder collection
-- Powers of 2 positional summation
-- Built-in bin() and int(s, 2) comparisons
+- Repeated division by 2 and remainder tracking
+- Positional binary weights (powers of 2)
+- Generalized arbitrary base encoding & decoding
 """
 
+
 def decimal_to_binary(n: int) -> str:
-    """Convert decimal integer to binary string."""
+    """Convert non-negative decimal integer to binary string."""
     if n == 0:
         return "0"
     bits = []
@@ -35,7 +34,9 @@ def binary_to_decimal(b_str: str) -> int:
 
 
 def decimal_to_base(n: int, base: int) -> str:
-    """Convert decimal integer to arbitrary base representation (up to base 16)."""
+    """Convert decimal integer to arbitrary base representation (2 <= base <= 16)."""
+    if not (2 <= base <= 16):
+        raise ValueError("Base must be between 2 and 16.")
     if n == 0:
         return "0"
     digits = "0123456789ABCDEF"
@@ -50,6 +51,24 @@ def decimal_to_base(n: int, base: int) -> str:
     return "".join(reversed(res))
 
 
+def base_to_decimal(num_str: str, base: int) -> int:
+    """Convert a string representation in given base (2 <= base <= 16) back to decimal integer."""
+    if not (2 <= base <= 16):
+        raise ValueError("Base must be between 2 and 16.")
+    s = num_str.strip().upper()
+    neg = s.startswith("-")
+    if neg:
+        s = s[1:]
+    digits = "0123456789ABCDEF"
+    val = 0
+    for ch in s:
+        digit_val = digits.index(ch)
+        if digit_val >= base:
+            raise ValueError(f"Invalid digit '{ch}' for base {base}")
+        val = val * base + digit_val
+    return -val if neg else val
+
+
 if __name__ == "__main__":
     print("=" * 50)
     print("Running Problem 50: Binary Decimal Converter Tests")
@@ -60,9 +79,13 @@ if __name__ == "__main__":
     for num in test_cases:
         b = decimal_to_binary(num)
         d = binary_to_decimal(b)
-        print(f"Dec: {num:3d} <-> Bin: {b:>8} | Roundtrip Dec: {d:3d}")
         assert b == bin(num)[2:], f"Binary conversion failed for {num}"
         assert d == num, f"Decimal roundtrip failed for {num}"
         assert decimal_to_base(num, 2) == b
 
-    print("\n[PASS] All Binary Decimal Converter tests passed successfully!")
+    assert decimal_to_base(255, 16) == "FF"
+    assert base_to_decimal("FF", 16) == 255
+    assert base_to_decimal("-1010", 2) == -10
+    assert base_to_decimal(decimal_to_base(42, 8), 8) == 42
+
+    print("[PASS] All Binary Decimal Converter tests passed successfully!")
