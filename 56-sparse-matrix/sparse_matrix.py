@@ -14,8 +14,8 @@ Zeros: 7, Non-zeros: 2 -> 7 > (9 / 2) -> True
 
 Concepts:
 - 2D matrix traversal (nested loops / sum generator)
-- Counting conditions
-- Threshold check: zeros > (rows * cols) // 2
+- Dictionary of Keys (DOK) compression and reconstruction
+- Matrix sparsity / density ratio calculation
 """
 
 from typing import List
@@ -44,6 +44,24 @@ def to_dok_sparse(matrix: list[list[int]]) -> dict[tuple[int, int], int]:
     return dok
 
 
+def from_dok_sparse(dok: dict[tuple[int, int], int], rows: int, cols: int) -> List[List[int]]:
+    """Reconstruct dense 2D matrix from DOK sparse representation."""
+    matrix = [[0] * cols for _ in range(rows)]
+    for (r, c), val in dok.items():
+        if 0 <= r < rows and 0 <= c < cols:
+            matrix[r][c] = val
+    return matrix
+
+
+def sparse_matrix_sparsity(matrix: List[List[int]]) -> float:
+    """Return fraction of matrix elements equal to zero."""
+    if not matrix or not matrix[0]:
+        return 0.0
+    total = len(matrix) * len(matrix[0])
+    zeros = sum(row.count(0) for row in matrix)
+    return round(zeros / total, 4)
+
+
 if __name__ == "__main__":
     print("=" * 50)
     print("Running Problem 56: Sparse Matrix Tests")
@@ -65,10 +83,10 @@ if __name__ == "__main__":
     assert is_sparse_matrix(dense_sample) is False
     assert is_sparse_matrix([[0]]) is True
     assert is_sparse_matrix([[1]]) is False
+
     dok = to_dok_sparse([[0, 0, 3], [4, 0, 0]])
     assert dok == {(0, 2): 3, (1, 0): 4}
+    assert from_dok_sparse(dok, 2, 3) == [[0, 0, 3], [4, 0, 0]]
+    assert sparse_matrix_sparsity([[0, 0, 3], [4, 0, 0]]) == round(4 / 6, 4)
 
-    print("Sparse Matrix Sample -> True")
-    print("Dense Matrix Sample  -> False")
-
-    print("\n[PASS] All Sparse Matrix tests passed successfully!")
+    print("[PASS] All Sparse Matrix tests passed successfully!")
