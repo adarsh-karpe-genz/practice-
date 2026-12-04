@@ -15,7 +15,7 @@ Examples:
 Concepts:
 - Dictionary mapping
 - Subtractive notation condition: val[i] < val[i+1]
-- Linear traversal O(N)
+- Canonical Roman numeral validation
 """
 
 ROMAN_MAP = {
@@ -54,6 +54,16 @@ def int_to_roman(num: int) -> str:
     return "".join(roman)
 
 
+def is_valid_roman(s: str) -> bool:
+    """Validate whether s is a canonical Roman numeral in [1, 3999]."""
+    if not s or any(ch not in ROMAN_MAP for ch in s):
+        return False
+    val = roman_to_int(s)
+    if not (1 <= val <= 3999):
+        return False
+    return int_to_roman(val) == s
+
+
 if __name__ == "__main__":
     print("=" * 50)
     print("Running Problem 54: Roman to Integer Tests")
@@ -72,8 +82,12 @@ if __name__ == "__main__":
 
     for roman, expected in test_cases:
         res = roman_to_int(roman)
-        print(f"Roman: {roman:10} -> Int: {res:5} | Expected: {expected}")
         assert res == expected, f"Failed for {roman}"
         assert int_to_roman(expected) == roman
+        assert is_valid_roman(roman) is True
 
-    print("\n[PASS] All Roman to Integer tests passed successfully!")
+    assert is_valid_roman("IIII") is False
+    assert is_valid_roman("IC") is False
+    assert is_valid_roman("ABC") is False
+
+    print("[PASS] All Roman to Integer tests passed successfully!")
