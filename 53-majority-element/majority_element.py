@@ -11,9 +11,11 @@ Example: [2, 2, 1, 1, 1, 2, 2] -> 2
 Concepts:
 - Boyer-Moore Voting Algorithm: O(N) time, O(1) space
 - Dictionary frequency counter: O(N) time, O(N) space
+- Generalized Misra-Gries / Boyer-Moore n/k algorithm
 """
 
 from typing import List
+from collections import Counter
 
 
 def majority_element_boyer_moore(nums: List[int]) -> int:
@@ -44,13 +46,37 @@ def majority_element_dict(nums: List[int]) -> int:
     return nums[0]
 
 
-from collections import Counter
-
 def elements_appearing_more_than_n_over_k(nums: list, k: int) -> list:
     """Return all elements appearing strictly more than len(nums) // k times."""
     threshold = len(nums) // k
     counts = Counter(nums)
-    return [x for x, c in counts.items() if c > threshold]
+    return sorted([x for x, c in counts.items() if c > threshold])
+
+
+def boyer_moore_generalized_n_over_k(nums: List[int], k: int = 3) -> List[int]:
+    """
+    Find all elements appearing > N // k times using O(k) space Misra-Gries voting.
+    Defaults to k=3 (finding elements appearing > N // 3 times in O(1) extra space).
+    """
+    if not nums or k < 2:
+        return []
+    candidates: dict[int, int] = {}
+    for num in nums:
+        if num in candidates:
+            candidates[num] += 1
+        elif len(candidates) < k - 1:
+            candidates[num] = 1
+        else:
+            to_delete = []
+            for key in candidates:
+                candidates[key] -= 1
+                if candidates[key] == 0:
+                    to_delete.append(key)
+            for key in to_delete:
+                del candidates[key]
+
+    threshold = len(nums) // k
+    return sorted([cand for cand in candidates if nums.count(cand) > threshold])
 
 
 if __name__ == "__main__":
@@ -66,11 +92,10 @@ if __name__ == "__main__":
     ]
 
     for nums, expected in test_cases:
-        r1 = majority_element_boyer_moore(nums)
-        r2 = majority_element_dict(nums)
-        print(f"Nums: {nums} -> Majority: {r1} | Expected: {expected}")
-        assert r1 == expected
-        assert r2 == expected
+        assert majority_element_boyer_moore(nums) == expected
+        assert majority_element_dict(nums) == expected
     assert elements_appearing_more_than_n_over_k([1, 1, 1, 3, 3, 2, 2, 2], 3) == [1, 2]
+    assert boyer_moore_generalized_n_over_k([1, 1, 1, 3, 3, 2, 2, 2], 3) == [1, 2]
+    assert boyer_moore_generalized_n_over_k([3, 2, 3], 3) == [3]
 
-    print("\n[PASS] All Majority Element tests passed successfully!")
+    print("[PASS] All Majority Element tests passed successfully!")
