@@ -10,18 +10,18 @@ Example: "   Hello   world!  Welcome to Python. " -> 5
 
 Concepts:
 - str.split() handling of variable-length whitespaces
-- Edge case handling (empty strings, all whitespace)
+- Regex word tokenization & word length analytics
 """
+
+import re
+
 
 def count_words(text: str) -> int:
     """Return the count of words in the given text."""
     if not text:
         return 0
-    words = text.split()
-    return len(words)
+    return len(text.split())
 
-
-import re
 
 def word_statistics(text: str) -> dict[str, float | int]:
     """Calculate total words, unique words, and average word length."""
@@ -33,6 +33,14 @@ def word_statistics(text: str) -> dict[str, float | int]:
         "unique": len(set(words)),
         "avg_len": round(sum(len(w) for w in words) / len(words), 2)
     }
+
+
+def longest_and_shortest_word(text: str) -> tuple[str, str] | None:
+    """Return (longest_word, shortest_word) extracted from text, or None if empty."""
+    words = re.findall(r'\b\w+\b', text)
+    if not words:
+        return None
+    return (max(words, key=len), min(words, key=len))
 
 
 if __name__ == "__main__":
@@ -50,9 +58,11 @@ if __name__ == "__main__":
 
     for s, expected in test_cases:
         res = count_words(s)
-        print(f"String: '{s.strip()[:25]}' -> Word Count: {res} | Expected: {expected}")
         assert res == expected, f"Failed for '{s}'"
     stats = word_statistics("Python is fun and Python is easy")
     assert stats["total"] == 7 and stats["unique"] == 5
 
-    print("\n[PASS] All Count Words tests passed successfully!")
+    assert longest_and_shortest_word("Python is super fun") == ("Python", "is")
+    assert longest_and_shortest_word("   ") is None
+
+    print("[PASS] All Count Words tests passed successfully!")
