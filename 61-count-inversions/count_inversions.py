@@ -8,11 +8,12 @@ Given a list of integers, count the total number of inversions.
 Example: [2, 4, 1, 3, 5] -> Inversions: (2, 1), (4, 1), (4, 3) -> Total 3
 
 Concepts:
-- Nested loop comparison (brute force beginner approach O(N^2))
-- Measuring how close an array is to being sorted
+- Nested loop comparison O(N^2)
+- Merge sort inversion counting O(N log N)
+- Enumerating inverted pairs and near-sorted threshold checks
 """
 
-from typing import List
+from typing import List, Tuple
 
 
 def count_inversions_simple(nums: List[int]) -> int:
@@ -52,6 +53,22 @@ def count_inversions_merge_sort(nums: list[int]) -> int:
     return total_inv
 
 
+def list_inversion_pairs(nums: List[int]) -> List[Tuple[int, int]]:
+    """Return all inverted pairs (nums[i], nums[j]) with i < j and nums[i] > nums[j]."""
+    pairs = []
+    n = len(nums)
+    for i in range(n):
+        for j in range(i + 1, n):
+            if nums[i] > nums[j]:
+                pairs.append((nums[i], nums[j]))
+    return pairs
+
+
+def is_almost_sorted(nums: List[int], max_inversions: int = 1) -> bool:
+    """Return True if array requires at most max_inversions swaps to sort."""
+    return count_inversions_merge_sort(nums) <= max_inversions
+
+
 if __name__ == "__main__":
     print("=" * 50)
     print("Running Problem 61: Count Inversions Tests")
@@ -67,8 +84,11 @@ if __name__ == "__main__":
 
     for nums, expected in test_cases:
         res = count_inversions_simple(nums)
-        print(f"Nums: {nums} -> Inversions: {res} | Expected: {expected}")
         assert res == expected, f"Failed for {nums}"
         assert count_inversions_merge_sort(nums) == expected
 
-    print("\n[PASS] All Count Inversions tests passed successfully!")
+    assert list_inversion_pairs([2, 4, 1, 3, 5]) == [(2, 1), (4, 1), (4, 3)]
+    assert is_almost_sorted([1, 3, 2, 4], max_inversions=1) is True
+    assert is_almost_sorted([4, 3, 2, 1], max_inversions=1) is False
+
+    print("[PASS] All Count Inversions tests passed successfully!")
