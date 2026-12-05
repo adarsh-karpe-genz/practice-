@@ -13,9 +13,9 @@ Examples:
 
 Concepts:
 - Number squaring
-- Digit summation on square
-- Number theory properties
+- Arithmetic vs string digit summation
 """
+
 
 def is_neon_number(n: int) -> bool:
     """Check if the sum of digits of n^2 equals n."""
@@ -26,9 +26,21 @@ def is_neon_number(n: int) -> bool:
     return digit_sum == n
 
 
+def is_neon_number_math(n: int) -> bool:
+    """Check Neon property purely via modulo and integer division."""
+    if n < 0:
+        return False
+    sq = n * n
+    digit_sum = 0
+    while sq > 0:
+        digit_sum += sq % 10
+        sq //= 10
+    return digit_sum == n
+
+
 def neon_numbers_up_to(limit: int) -> list[int]:
-    """Return all Neon numbers up to limit (only 0, 1, 9 exist in integers)."""
-    return [x for x in range(limit + 1) if is_neon_number(x)]
+    """Return all Neon numbers up to limit (only 0, 1, 9 exist in base 10)."""
+    return [x for x in range(limit + 1) if is_neon_number_math(x)]
 
 
 if __name__ == "__main__":
@@ -46,9 +58,8 @@ if __name__ == "__main__":
     ]
 
     for num, expected in test_cases:
-        res = is_neon_number(num)
-        print(f"Number: {num:2d} -> Neon? {res:<5} | Expected: {expected}")
-        assert res == expected, f"Failed for {num}"
+        assert is_neon_number(num) == expected, f"Failed for {num}"
+        assert is_neon_number_math(num) == expected, f"Math check failed for {num}"
     assert neon_numbers_up_to(1000) == [0, 1, 9]
 
-    print("\n[PASS] All Neon Number tests passed successfully!")
+    print("[PASS] All Neon Number tests passed successfully!")
