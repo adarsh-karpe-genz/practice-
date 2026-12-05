@@ -11,10 +11,11 @@ Example: list1 = [1, 2, 3, 4], list2 = [3, 4, 5, 6]
 
 Concepts:
 - Set symmetric difference operator (^)
-- set1.symmetric_difference(set2)
-- Sorted deduplicated output
+- Multiset symmetric difference accounting for multiplicities
+- Generalized k-list XOR symmetric difference
 """
 
+from collections import Counter
 from typing import List
 
 
@@ -22,8 +23,6 @@ def symmetric_difference(list1: List[int], list2: List[int]) -> List[int]:
     """Return sorted unique elements present in either list1 or list2, but not both."""
     return sorted(set(list1) ^ set(list2))
 
-
-from collections import Counter
 
 def multiset_symmetric_difference(list1: list, list2: list) -> list:
     """Return symmetric difference for multisets accounting for counts."""
@@ -33,6 +32,17 @@ def multiset_symmetric_difference(list1: list, list2: list) -> list:
         count = abs(c1[k] - c2[k])
         diff.extend([k] * count)
     return sorted(diff)
+
+
+def symmetric_difference_multiple(lists: List[List[int]]) -> List[int]:
+    """
+    Compute generalized symmetric difference across k lists:
+    returns sorted elements belonging to an odd number of the input sets.
+    """
+    result_set: set[int] = set()
+    for lst in lists:
+        result_set ^= set(lst)
+    return sorted(result_set)
 
 
 if __name__ == "__main__":
@@ -50,8 +60,8 @@ if __name__ == "__main__":
 
     for l1, l2, expected in test_cases:
         res = symmetric_difference(l1, l2)
-        print(f"Lists: {l1} & {l2} -> Sym Diff: {res} | Expected: {expected}")
         assert res == expected, f"Failed for {l1}, {l2}"
     assert multiset_symmetric_difference([1, 1, 2], [1, 2, 2]) == [1, 2]
+    assert symmetric_difference_multiple([[1, 2, 3], [2, 3, 4], [3, 4, 5]]) == [1, 3, 5]
 
-    print("\n[PASS] All Symmetric Difference tests passed successfully!")
+    print("[PASS] All Symmetric Difference tests passed successfully!")
