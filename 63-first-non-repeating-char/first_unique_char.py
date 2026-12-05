@@ -11,7 +11,7 @@ Example: "aabbcc" -> None
 Concepts:
 - Frequency map with dict or collections.Counter
 - Two-pass traversal: first to count, second to find first with count 1
-- Linear time complexity O(N)
+- Collecting all unique non-repeating characters in order
 """
 
 from collections import Counter
@@ -29,12 +29,17 @@ def first_non_repeating_char(s: str) -> Optional[str]:
 
 def first_unique_char_index(s: str) -> int:
     """Return 0-based index of first non-repeating character, or -1 if none exists."""
-    from collections import Counter
     counts = Counter(s)
     for i, ch in enumerate(s):
         if counts[ch] == 1:
             return i
     return -1
+
+
+def all_unique_chars_in_order(s: str) -> list[str]:
+    """Return all non-repeating characters in their original order of appearance."""
+    counts = Counter(s)
+    return [ch for ch in s if counts[ch] == 1]
 
 
 if __name__ == "__main__":
@@ -53,10 +58,10 @@ if __name__ == "__main__":
 
     for s, expected in test_cases:
         res = first_non_repeating_char(s)
-        print(f"String: '{s}' -> First Unique: '{res}' | Expected: '{expected}'")
         assert res == expected, f"Failed for '{s}'"
     assert first_unique_char_index("leetcode") == 0
     assert first_unique_char_index("loveleetcode") == 2
     assert first_unique_char_index("aabb") == -1
+    assert all_unique_chars_in_order("loveleetcode") == ["v", "t", "c", "d"]
 
-    print("\n[PASS] All First Non-Repeating Char tests passed successfully!")
+    print("[PASS] All First Non-Repeating Char tests passed successfully!")
