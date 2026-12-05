@@ -13,27 +13,30 @@ Examples:
 Concepts:
 - Modulo % and integer division // for digit extraction
 - Running accumulator for sum and product
-- Integer comparison
 """
+
+
+def digit_sum_and_product(n: int) -> tuple[int, int]:
+    """Extract (digit_sum, digit_product) for non-negative integer n."""
+    if n == 0:
+        return (0, 0)
+    temp = abs(n)
+    d_sum = 0
+    d_prod = 1
+    while temp > 0:
+        digit = temp % 10
+        d_sum += digit
+        d_prod *= digit
+        temp //= 10
+    return (d_sum, d_prod)
+
 
 def is_spy_number(n: int) -> bool:
     """Check if the sum of digits of n equals the product of digits."""
     if n < 0:
         return False
-    if n == 0:
-        return True
-
-    temp = n
-    digit_sum = 0
-    digit_prod = 1
-
-    while temp > 0:
-        digit = temp % 10
-        digit_sum += digit
-        digit_prod *= digit
-        temp //= 10
-
-    return digit_sum == digit_prod
+    d_sum, d_prod = digit_sum_and_product(n)
+    return d_sum == d_prod
 
 
 def spy_numbers_in_range(start: int, end: int) -> list[int]:
@@ -49,17 +52,17 @@ if __name__ == "__main__":
     test_cases = [
         (1124, True),
         (123, True),
-        (22, True),    # 2+2=4, 2*2=4
+        (22, True),
         (124, False),
         (132, True),
-        (7, True),     # single digit: sum=7, prod=7
+        (7, True),
         (0, True),
     ]
 
     for num, expected in test_cases:
-        res = is_spy_number(num)
-        print(f"Number: {num:4d} -> Spy Number? {res:<5} | Expected: {expected}")
-        assert res == expected, f"Failed for {num}"
-    assert spy_numbers_in_range(100, 150) == [123, 132, 1124] if 1124 in range(100, 150) else [123, 132]
+        assert is_spy_number(num) == expected, f"Failed for {num}"
+    assert spy_numbers_in_range(100, 150) == [123, 132]
+    assert digit_sum_and_product(1124) == (8, 8)
+    assert spy_numbers_in_range(1100, 1150) == [1124, 1142]
 
-    print("\n[PASS] All Spy Number tests passed successfully!")
+    print("[PASS] All Spy Number tests passed successfully!")
