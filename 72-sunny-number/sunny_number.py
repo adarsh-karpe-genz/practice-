@@ -12,8 +12,7 @@ Examples:
 
 Concepts:
 - math.isqrt() integer square root checking
-- Perfect square condition: root * root == (n + 1)
-- Arithmetic operations
+- Closed-form k-th non-negative Sunny number formula k^2 - 1
 """
 
 import math
@@ -28,9 +27,21 @@ def is_sunny_number(n: int) -> bool:
     return root * root == target
 
 
+def sunny_root(n: int) -> int | None:
+    """Return integer root r such that n + 1 == r^2, or None if n is not Sunny."""
+    if not is_sunny_number(n):
+        return None
+    return math.isqrt(n + 1)
+
+
 def sunny_numbers_up_to(limit: int) -> list[int]:
-    """Return all Sunny numbers up to limit (n such that n+1 is a perfect square)."""
-    return [x for x in range(limit + 1) if is_sunny_number(x)]
+    """Return all Sunny numbers up to limit using closed-form generator r^2 - 1."""
+    res = []
+    r = 1
+    while r * r - 1 <= limit:
+        res.append(r * r - 1)
+        r += 1
+    return res
 
 
 if __name__ == "__main__":
@@ -42,17 +53,17 @@ if __name__ == "__main__":
         (8, True),
         (15, True),
         (3, True),
-        (24, True),   # 24 + 1 = 25 (5^2)
-        (35, True),   # 35 + 1 = 36 (6^2)
-        (0, True),    # 0 + 1 = 1 (1^2)
+        (0, True),
+        (24, True),
         (10, False),
-        (5, False),
+        (14, False),
     ]
 
     for num, expected in test_cases:
-        res = is_sunny_number(num)
-        print(f"Number: {num:2d} -> Sunny? {res:<5} | Expected: {expected}")
-        assert res == expected, f"Failed for {num}"
-    assert sunny_numbers_up_to(25) == [0, 3, 8, 15, 24]
+        assert is_sunny_number(num) == expected, f"Failed for {num}"
 
-    print("\n[PASS] All Sunny Number tests passed successfully!")
+    assert sunny_root(8) == 3
+    assert sunny_root(10) is None
+    assert sunny_numbers_up_to(30) == [0, 3, 8, 15, 24]
+
+    print("[PASS] All Sunny Number tests passed successfully!")
