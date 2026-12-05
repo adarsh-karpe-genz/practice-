@@ -8,9 +8,9 @@ duplicated and one number went missing. Find and return both as (duplicate, miss
 Example: [1, 2, 2, 4] -> Duplicate is 2, Missing is 3 -> (2, 3)
 
 Concepts:
-- Frequency counting using collections.Counter or hash set
-- Sum formula comparisons: expected sum vs actual sum
-- Range 1 to N iteration
+- Frequency counting using collections.Counter
+- In-place sign negation in O(1) extra space
+- Algebraic sum and sum-of-squares equations in O(1) extra space (non-mutating)
 """
 
 from collections import Counter
@@ -52,6 +52,27 @@ def find_error_nums_in_place(nums: list[int]) -> tuple[int, int]:
     return (dup, missing)
 
 
+def find_error_nums_math(nums: List[int]) -> Tuple[int, int]:
+    """
+    Non-mutating O(N) time, O(1) space algebraic solution using sum and sum of squares:
+    Let x = duplicate, y = missing.
+    diff = x - y = sum(nums) - n*(n+1)//2
+    sq_diff = x^2 - y^2 = sum(num^2) - n*(n+1)*(2n+1)//6
+    sum_xy = x + y = sq_diff // diff
+    """
+    n = len(nums)
+    expected_sum = n * (n + 1) // 2
+    expected_sq = n * (n + 1) * (2 * n + 1) // 6
+
+    diff = sum(nums) - expected_sum
+    sq_diff = sum(x * x for x in nums) - expected_sq
+    sum_xy = sq_diff // diff
+
+    dup = (diff + sum_xy) // 2
+    miss = sum_xy - dup
+    return (dup, miss)
+
+
 if __name__ == "__main__":
     print("=" * 50)
     print("Running Problem 70: Missing and Duplicate Tests")
@@ -65,9 +86,8 @@ if __name__ == "__main__":
     ]
 
     for nums, expected in test_cases:
-        res = find_error_nums(nums)
-        print(f"Nums: {nums} -> (Duplicate, Missing): {res} | Expected: {expected}")
-        assert res == expected, f"Failed for {nums}"
+        assert find_error_nums(nums) == expected
         assert find_error_nums_in_place(nums) == expected
+        assert find_error_nums_math(nums) == expected
 
-    print("\n[PASS] All Missing and Duplicate tests passed successfully!")
+    print("[PASS] All Missing and Duplicate tests passed successfully!")
