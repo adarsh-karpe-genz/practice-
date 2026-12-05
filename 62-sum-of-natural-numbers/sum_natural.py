@@ -9,9 +9,10 @@ Example: N = 5 -> 1 + 2 + 3 + 4 + 5 = 15
 
 Concepts:
 - Gauss formula O(1) time
-- Iterative loop comparison O(N)
-- Mathematical derivation verification
+- Sum of squares and sum of cubes formulas
+- Parity split (odd vs even natural sums)
 """
+
 
 def sum_natural_formula(n: int) -> int:
     """Calculate sum of 1 to n using formula O(1)."""
@@ -36,6 +37,20 @@ def sum_cubes_natural(n: int) -> int:
     return s * s
 
 
+def sum_even_and_odd_naturals(n: int) -> tuple[int, int]:
+    """
+    Return (sum_of_evens, sum_of_odds) in [1, n] in O(1) time.
+    Note: sum of first k odd numbers is k^2; sum of first m even numbers is m*(m+1).
+    """
+    if n < 1:
+        return (0, 0)
+    even_count = n // 2
+    odd_count = (n + 1) // 2
+    even_sum = even_count * (even_count + 1)
+    odd_sum = odd_count * odd_count
+    return (even_sum, odd_sum)
+
+
 if __name__ == "__main__":
     print("=" * 50)
     print("Running Problem 62: Sum of Natural Numbers Tests")
@@ -46,13 +61,15 @@ if __name__ == "__main__":
     for n in test_cases:
         r1 = sum_natural_formula(n)
         r2 = sum_natural_loop(n)
-        print(f"N = {n:4d} -> Sum: {r1:7d}")
         assert r1 == r2
+        e_sum, o_sum = sum_even_and_odd_naturals(n)
+        assert e_sum + o_sum == r1
 
     assert sum_natural_formula(5) == 15
     assert sum_natural_formula(10) == 55
     assert sum_natural_formula(100) == 5050
-    assert sum_squares_natural(3) == 14  # 1 + 4 + 9
-    assert sum_cubes_natural(3) == 36    # 1 + 8 + 27
+    assert sum_squares_natural(3) == 14
+    assert sum_cubes_natural(3) == 36
+    assert sum_even_and_odd_naturals(6) == (12, 9)  # evens: 2+4+6=12, odds: 1+3+5=9
 
-    print("\n[PASS] All Sum of Natural Numbers tests passed successfully!")
+    print("[PASS] All Sum of Natural Numbers tests passed successfully!")
