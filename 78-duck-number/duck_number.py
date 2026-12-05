@@ -13,14 +13,36 @@ Examples:
 
 Concepts:
 - String checking and membership testing
-- Ignoring leading zeros / verifying positive integer string
+- Arithmetic zero-digit extraction for positive integers
 """
+
 
 def is_duck_number(s: str) -> bool:
     """Check if string s represents a Duck number."""
-    if not s or s[0] == '0':
+    if not s or not s.isdigit() or s[0] == '0':
         return False
     return '0' in s
+
+
+def is_duck_number_int(n: int) -> bool:
+    """Check if positive integer n contains at least one zero digit."""
+    if n <= 0:
+        return False
+    while n > 0:
+        if n % 10 == 0:
+            return True
+        n //= 10
+    return False
+
+
+def count_zero_digits(s: str) -> int:
+    """Count zero characters in a valid Duck number string (0 if not a Duck number)."""
+    return s.count('0') if is_duck_number(s) else 0
+
+
+def duck_numbers_in_range(start: int, end: int) -> list[int]:
+    """Return all positive integer Duck numbers within [start, end]."""
+    return [x for x in range(max(1, start), end + 1) if is_duck_number_int(x)]
 
 
 if __name__ == "__main__":
@@ -39,8 +61,13 @@ if __name__ == "__main__":
     ]
 
     for s_val, expected in test_cases:
-        res = is_duck_number(s_val)
-        print(f"String: '{s_val}' -> Duck? {res:<5} | Expected: {expected}")
-        assert res == expected, f"Failed for {s_val}"
+        assert is_duck_number(s_val) == expected, f"Failed for {s_val}"
 
-    print("\n[PASS] All Duck Number tests passed successfully!")
+    assert is_duck_number_int(1023) is True
+    assert is_duck_number_int(321) is False
+    assert is_duck_number_int(0) is False
+    assert count_zero_digits("2004") == 2
+    assert count_zero_digits("0120") == 0
+    assert duck_numbers_in_range(1, 25) == [10, 20]
+
+    print("[PASS] All Duck Number tests passed successfully!")
