@@ -1,19 +1,20 @@
 """
-Problem 67: Find Difference of Two Lists (Elements in A not in B)
+Problem 67: Difference Between Two Lists
 Difficulty: Beginner / Easy
 
 Problem Statement:
-Given two lists A and B, return all unique elements that are present in A
-but NOT present in B. Return the result sorted.
+Given two lists A and B, find the difference (A - B): elements that are present
+in list A but NOT in list B, returned as a sorted list without duplicates.
 Example: A = [1, 2, 3, 4, 5], B = [2, 4, 6] -> [1, 3, 5]
 
 Concepts:
-- Set difference operator (-)
-- Converting lists to sets and back
-- Preserving uniqueness and sorting
+- Set difference (-)
+- Multiset subtraction using Counter
+- Order-preserving difference using O(1) lookup set
 """
 
-from typing import List
+from collections import Counter
+from typing import List, Any
 
 
 def list_difference(a: List[int], b: List[int]) -> List[int]:
@@ -23,7 +24,6 @@ def list_difference(a: List[int], b: List[int]) -> List[int]:
 
 def list_difference_multiset(a: list, b: list) -> list:
     """Subtract items of b from a one-by-one preserving exact remaining duplicates."""
-    from collections import Counter
     b_counts = Counter(b)
     res = []
     for item in a:
@@ -32,6 +32,12 @@ def list_difference_multiset(a: list, b: list) -> list:
         else:
             res.append(item)
     return res
+
+
+def order_preserving_difference(a: List[Any], b: List[Any]) -> List[Any]:
+    """Return elements of a not present in b while preserving a's original order and multiplicity."""
+    b_set = set(b)
+    return [item for item in a if item not in b_set]
 
 
 if __name__ == "__main__":
@@ -49,8 +55,8 @@ if __name__ == "__main__":
 
     for a, b, expected in test_cases:
         res = list_difference(a, b)
-        print(f"A={a}, B={b} -> A - B: {res} | Expected: {expected}")
         assert res == expected, f"Failed for A={a}, B={b}"
     assert list_difference_multiset([1, 2, 2, 3], [2]) == [1, 2, 3]
+    assert order_preserving_difference([5, 2, 5, 1, 3], [2, 3]) == [5, 5, 1]
 
-    print("\n[PASS] All List Difference tests passed successfully!")
+    print("[PASS] All List Difference tests passed successfully!")
