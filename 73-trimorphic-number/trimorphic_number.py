@@ -12,9 +12,9 @@ Examples:
 
 Concepts:
 - Number cubing (n ** 3)
-- String suffix checking with endswith()
-- Number theory properties
+- String suffix checking vs modular power-of-10 arithmetic
 """
+
 
 def is_trimorphic(n: int) -> bool:
     """Check if n^3 ends with n."""
@@ -24,9 +24,23 @@ def is_trimorphic(n: int) -> bool:
     return str(cube).endswith(str(n))
 
 
+def is_trimorphic_math(n: int) -> bool:
+    """Check Trimorphic property via modulo 10^digits without string casting."""
+    if n < 0:
+        return False
+    if n == 0:
+        return True
+    modulus = 1
+    temp = n
+    while temp > 0:
+        modulus *= 10
+        temp //= 10
+    return ((n * n * n) % modulus) == n
+
+
 def trimorphic_numbers_up_to(limit: int) -> list[int]:
     """Return all Trimorphic numbers up to limit."""
-    return [x for x in range(limit + 1) if is_trimorphic(x)]
+    return [x for x in range(limit + 1) if is_trimorphic_math(x)]
 
 
 if __name__ == "__main__":
@@ -38,18 +52,17 @@ if __name__ == "__main__":
         (4, True),
         (5, True),
         (24, True),
-        (25, True),   # 25^3 = 15625
-        (49, True),   # 49^3 = 117649
+        (25, True),
+        (49, True),
         (3, False),
         (7, False),
-        (0, True),    # 0^3 = 0
-        (1, True),    # 1^3 = 1
+        (0, True),
+        (1, True),
     ]
 
     for num, expected in test_cases:
-        res = is_trimorphic(num)
-        print(f"Number: {num:3d} (Cube: {num**3:7d}) -> Trimorphic? {res:<5} | Expected: {expected}")
-        assert res == expected, f"Failed for {num}"
+        assert is_trimorphic(num) == expected, f"Failed for {num}"
+        assert is_trimorphic_math(num) == expected, f"Math check failed for {num}"
     assert trimorphic_numbers_up_to(100) == [0, 1, 4, 5, 6, 9, 24, 25, 49, 51, 75, 76, 99]
 
-    print("\n[PASS] All Trimorphic Number tests passed successfully!")
+    print("[PASS] All Trimorphic Number tests passed successfully!")
