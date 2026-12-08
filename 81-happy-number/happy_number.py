@@ -12,21 +12,50 @@ Examples:
 
 Concepts:
 - Hash set for cycle detection (seen numbers)
-- Sum of squared digits calculation
-- While loop termination condition
+- Arithmetic digit-square sum without string casting
+- Counting steps to happiness
 """
+
+
+def sum_squared_digits(n: int) -> int:
+    """Compute sum of squares of base-10 digits of n arithmetically."""
+    total = 0
+    while n > 0:
+        d = n % 10
+        total += d * d
+        n //= 10
+    return total
+
 
 def is_happy_number(n: int) -> bool:
     """Determine if a number is happy using a set to detect cycles."""
     if n <= 0:
         return False
-
     seen = set()
     while n != 1 and n not in seen:
         seen.add(n)
-        n = sum(int(digit) ** 2 for digit in str(n))
-
+        n = sum_squared_digits(n)
     return n == 1
+
+
+def happy_steps_count(n: int) -> int | None:
+    """Return number of iterations required to reach 1 if n is Happy, else None."""
+    if n <= 0:
+        return None
+    seen = set()
+    steps = 0
+    while n != 1:
+        if n in seen:
+            return None
+        seen.add(n)
+        n = sum_squared_digits(n)
+        steps += 1
+    return steps
+
+
+def happy_numbers_up_to(limit: int) -> list[int]:
+    """Return all Happy numbers in range [1, limit]."""
+    return [x for x in range(1, limit + 1) if is_happy_number(x)]
 
 
 if __name__ == "__main__":
@@ -44,8 +73,11 @@ if __name__ == "__main__":
     ]
 
     for num, expected in test_cases:
-        res = is_happy_number(num)
-        print(f"Number: {num:2d} -> Happy? {res:<5} | Expected: {expected}")
-        assert res == expected, f"Failed for {num}"
+        assert is_happy_number(num) == expected, f"Failed for {num}"
 
-    print("\n[PASS] All Happy Number tests passed successfully!")
+    assert happy_steps_count(1) == 0
+    assert happy_steps_count(19) == 4
+    assert happy_steps_count(2) is None
+    assert happy_numbers_up_to(25) == [1, 7, 10, 13, 19, 23]
+
+    print("[PASS] All Happy Number tests passed successfully!")
