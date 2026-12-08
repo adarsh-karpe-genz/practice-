@@ -13,12 +13,15 @@ Examples:
 
 Concepts:
 - Even digit length verification
-- Halving string and integer conversion
-- Squaring sum of halves
+- Arithmetic base-10 splitting without string conversion
+- Enumerating Tech numbers by digit width
 """
+
 
 def is_tech_number(n: int) -> bool:
     """Check if number satisfies Tech Number property."""
+    if n < 10:
+        return False
     s = str(n)
     if len(s) % 2 != 0:
         return False
@@ -26,6 +29,29 @@ def is_tech_number(n: int) -> bool:
     first_half = int(s[:half])
     second_half = int(s[half:])
     return (first_half + second_half) ** 2 == n
+
+
+def is_tech_number_math(n: int) -> bool:
+    """Check Tech number property arithmetically using power-of-10 splitting."""
+    if n < 10:
+        return False
+    digits = 0
+    temp = n
+    while temp > 0:
+        digits += 1
+        temp //= 10
+    if digits % 2 != 0:
+        return False
+    divisor = 10 ** (digits // 2)
+    first_half = n // divisor
+    second_half = n % divisor
+    return (first_half + second_half) ** 2 == n
+
+
+def tech_numbers_in_range(start: int, end: int) -> list[int]:
+    """Return all Tech numbers within [start, end]."""
+    return [x for x in range(max(10, start), end + 1) if is_tech_number_math(x)]
+
 
 if __name__ == "__main__":
     print("=" * 50)
@@ -35,15 +61,16 @@ if __name__ == "__main__":
     test_cases = [
         (2025, True),
         (3025, True),
-        (9801, True),  # 98 + 01 = 99 -> 99^2 = 9801
+        (9801, True),
         (81, True),
         (1234, False),
-        (100, False),  # odd digits
+        (100, False),
     ]
 
     for num, expected in test_cases:
-        res = is_tech_number(num)
-        print(f"Num: {num:4d} -> Tech Number? {res:<5} | Expected: {expected}")
-        assert res == expected, f"Failed for {num}"
+        assert is_tech_number(num) == expected, f"Failed for {num}"
+        assert is_tech_number_math(num) == expected, f"Math check failed for {num}"
 
-    print("\n[PASS] All Tech Number tests passed successfully!")
+    assert tech_numbers_in_range(10, 9999) == [81, 2025, 3025, 9801]
+
+    print("[PASS] All Tech Number tests passed successfully!")
