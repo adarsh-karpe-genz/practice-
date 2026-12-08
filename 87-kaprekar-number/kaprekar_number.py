@@ -14,29 +14,38 @@ Examples:
 
 Concepts:
 - Number squaring
-- Splitting digits using string slicing or powers of 10
-- Sum of two halves
+- Splitting digits via string slicing vs modulo 10^d arithmetic
 """
+
+
+def kaprekar_split(n: int) -> tuple[int, int] | None:
+    """
+    If n is a Kaprekar number, return its (left_part, right_part) split of n^2
+    arithmetically without string slicing; otherwise return None.
+    """
+    if n <= 0:
+        return None
+    if n == 1:
+        return (0, 1)
+
+    sq = n * n
+    divisor = 1
+    temp = n
+    while temp > 0:
+        divisor *= 10
+        temp //= 10
+
+    right_val = sq % divisor
+    left_val = sq // divisor
+    if right_val > 0 and left_val + right_val == n:
+        return (left_val, right_val)
+    return None
+
 
 def is_kaprekar_number(n: int) -> bool:
     """Check if n is a Kaprekar number."""
-    if n <= 0:
-        return False
-    if n == 1:
-        return True
+    return kaprekar_split(n) is not None
 
-    sq = n * n
-    s = str(sq)
-    d = len(str(n))
-
-    # The right part has d digits, the left has the rest
-    right_str = s[-d:]
-    left_str = s[:-d]
-
-    right_val = int(right_str) if right_str else 0
-    left_val = int(left_str) if left_str else 0
-
-    return (left_val + right_val == n) and (right_val > 0)
 
 def kaprekar_numbers_in_range(start: int, end: int) -> list[int]:
     """Return all Kaprekar numbers in [start, end]."""
@@ -53,16 +62,17 @@ if __name__ == "__main__":
         (9, True),
         (45, True),
         (55, True),
-        (297, True),  # 297^2 = 88209 -> 88 + 209 = 297
+        (297, True),
         (10, False),
         (12, False),
         (100, False),
     ]
 
     for num, expected in test_cases:
-        res = is_kaprekar_number(num)
-        print(f"Num: {num:3d} -> Kaprekar? {res:<5} | Expected: {expected}")
-        assert res == expected, f"Failed for {num}"
+        assert is_kaprekar_number(num) == expected, f"Failed for {num}"
+
+    assert kaprekar_split(297) == (88, 209)
+    assert kaprekar_split(10) is None
     assert kaprekar_numbers_in_range(1, 100) == [1, 9, 45, 55, 99]
 
-    print("\n[PASS] All Kaprekar Number tests passed successfully!")
+    print("[PASS] All Kaprekar Number tests passed successfully!")
