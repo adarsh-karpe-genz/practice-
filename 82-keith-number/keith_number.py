@@ -14,36 +14,42 @@ Examples:
 
 Concepts:
 - Sequence generation with rolling window of size k
-- sum(terms[-k:]) accumulation
-- Loop termination: term >= n
+- O(1) sliding-window sum update instead of reslicing sum(terms[-k:])
 """
-
-def is_keith_number(n: int) -> bool:
-    """Determine if n is a Keith number."""
-    digits = [int(ch) for ch in str(n)]
-    k = len(digits)
-    if k < 2:
-        return False
-
-    terms = list(digits)
-    while terms[-1] < n:
-        next_val = sum(terms[-k:])
-        terms.append(next_val)
-
-    return terms[-1] == n
 
 
 def get_keith_sequence(n: int) -> list[int]:
     """Generate the sequence of numbers leading up to or exceeding n in Keith recurrence."""
-    digits = [int(d) for d in str(n)]
-    if len(digits) < 2:
+    digits = [int(d) for d in str(abs(n))]
+    k = len(digits)
+    if k < 2 or n < 10:
         return digits
     seq = digits.copy()
-    k = len(digits)
+    window_sum = sum(seq)
+    idx = 0
     while seq[-1] < n:
-        next_val = sum(seq[-k:])
-        seq.append(next_val)
+        seq.append(window_sum)
+        window_sum = window_sum * 2 - seq[idx]
+        idx += 1
     return seq
+
+
+def is_keith_number(n: int) -> bool:
+    """Determine if n is a Keith number."""
+    if n < 10:
+        return False
+    seq = get_keith_sequence(n)
+    return seq[-1] == n
+
+
+def keith_step_count(n: int) -> int | None:
+    """Return number of generated terms beyond initial digits to hit n, or None if not Keith."""
+    if n < 10:
+        return None
+    seq = get_keith_sequence(n)
+    if seq[-1] != n:
+        return None
+    return len(seq) - len(str(n))
 
 
 if __name__ == "__main__":
@@ -55,16 +61,17 @@ if __name__ == "__main__":
         (14, True),
         (19, True),
         (75, True),
-        (197, True),   # 1, 9, 7, 17, 33, 57, 107, 197
+        (197, True),
         (12, False),
         (25, False),
-        (9, False),    # single digit not considered Keith
+        (9, False),
     ]
 
     for num, expected in test_cases:
-        res = is_keith_number(num)
-        print(f"Number: {num:3d} -> Keith? {res:<5} | Expected: {expected}")
-        assert res == expected, f"Failed for {num}"
+        assert is_keith_number(num) == expected, f"Failed for {num}"
     assert get_keith_sequence(14) == [1, 4, 5, 9, 14]
+    assert keith_step_count(14) == 3
+    assert keith_step_count(197) == 5
+    assert keith_step_count(12) is None
 
-    print("\n[PASS] All Keith Number tests passed successfully!")
+    print("[PASS] All Keith Number tests passed successfully!")
