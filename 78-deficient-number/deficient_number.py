@@ -11,33 +11,46 @@ Examples:
   12 -> Divisors: 1, 2, 3, 4, 6 -> Sum = 16 > 12 -> False
 
 Concepts:
-- Proper divisors summation
+- Proper divisors summation in O(sqrt(N))
 - Comparison with original number
 - Number theory classifications: abundant, perfect, deficient
 """
 
 import math
 
-def is_deficient(n: int) -> bool:
-    """Check if sum of proper divisors of n is less than n."""
-    if n <= 0:
-        return False
-    if n == 1:
-        return True  # Proper divisors of 1 is empty sum = 0 < 1
+
+def proper_divisor_sum(n: int) -> int:
+    """Compute sum of proper divisors of positive integer n in O(sqrt(N))."""
+    if n <= 1:
+        return 0
     divisor_sum = 1
     for i in range(2, math.isqrt(n) + 1):
         if n % i == 0:
             divisor_sum += i
             if i != n // i:
                 divisor_sum += n // i
-    return divisor_sum < n
+    return divisor_sum
+
+
+def is_deficient(n: int) -> bool:
+    """Check if sum of proper divisors of n is less than n."""
+    if n <= 0:
+        return False
+    if n == 1:
+        return True
+    return proper_divisor_sum(n) < n
+
 
 def deficiency_value(n: int) -> int:
-    """Return 2n - sigma(n) (the deficiency of n), where sigma(n) is sum of all divisors."""
+    """Return 2n - sigma(n) = n - proper_divisor_sum(n) in O(sqrt(N)) time."""
     if n <= 0:
         return 0
-    sigma = sum(d for d in range(1, n + 1) if n % d == 0)
-    return 2 * n - sigma
+    return n - proper_divisor_sum(n)
+
+
+def deficient_numbers_up_to(limit: int) -> list[int]:
+    """Return all deficient numbers in range [1, limit]."""
+    return [x for x in range(1, limit + 1) if is_deficient(x)]
 
 
 if __name__ == "__main__":
@@ -52,14 +65,13 @@ if __name__ == "__main__":
         (14, True),
         (12, False),
         (18, False),
-        (6, False),  # 6 is perfect (sum = 6)
+        (6, False),
     ]
 
     for num, expected in test_cases:
-        res = is_deficient(num)
-        print(f"Num: {num:3d} -> Deficient? {res:<5} | Expected: {expected}")
-        assert res == expected, f"Failed for {num}"
-    assert deficiency_value(15) == 6  # 2*15 - (1+3+5+15) = 30 - 24 = 6
-    assert deficiency_value(8) == 1   # 2*8 - (1+2+4+8) = 16 - 15 = 1
+        assert is_deficient(num) == expected, f"Failed for {num}"
+    assert deficiency_value(15) == 6
+    assert deficiency_value(8) == 1
+    assert deficient_numbers_up_to(10) == [1, 2, 3, 4, 5, 7, 8, 9, 10]
 
-    print("\n[PASS] All Deficient Number tests passed successfully!")
+    print("[PASS] All Deficient Number tests passed successfully!")
