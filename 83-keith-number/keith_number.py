@@ -7,35 +7,35 @@ A Keith Number is an n-digit number that appears in a sequence generated
 using its own digits as the starting terms, where each subsequent term is
 the sum of the previous n terms.
 Example:
-  197 (3 digits):
-  Start terms: 1, 9, 7
-  Next term: 1 + 9 + 7 = 17
-  Next term: 9 + 7 + 17 = 33
-  Next term: 7 + 17 + 33 = 57
-  Next term: 17 + 33 + 57 = 107
-  Next term: 33 + 57 + 107 = 197 (Matches 197!) -> True
+  197 (3 digits): 1, 9, 7 -> 17 -> 33 -> 57 -> 107 -> 197 -> True
 
 Concepts:
 - Fibonacci-like sequence generation
-- Sliding window / list queue of size n
-- Loop until term >= target
+- Sliding window / queue recurrence
+- Complete trajectory status inspection
 """
 
-def is_keith_number(n: int) -> bool:
-    """Check if n is a Keith Number."""
+
+def keith_sequence_with_status(n: int) -> tuple[bool, list[int]]:
+    """Return (is_keith, generated_sequence) stopping once term >= n."""
     if n < 10:
-        return False
+        return (False, [n] if n >= 0 else [])
     digits = [int(d) for d in str(n)]
     k = len(digits)
     seq = digits[:]
-
     while True:
         next_val = sum(seq[-k:])
-        if next_val == n:
-            return True
-        if next_val > n:
-            return False
         seq.append(next_val)
+        if next_val == n:
+            return (True, seq)
+        if next_val > n:
+            return (False, seq)
+
+
+def is_keith_number(n: int) -> bool:
+    """Check if n is a Keith Number."""
+    return keith_sequence_with_status(n)[0]
+
 
 def keith_numbers_up_to(limit: int) -> list[int]:
     """Return all Keith numbers in range [10, limit]."""
@@ -48,8 +48,8 @@ if __name__ == "__main__":
     print("=" * 50)
 
     test_cases = [
-        (14, True),    # 1, 4 -> 5 -> 9 -> 14
-        (19, True),    # 1, 9 -> 10 -> 19
+        (14, True),
+        (19, True),
         (197, True),
         (742, True),
         (15, False),
@@ -57,9 +57,10 @@ if __name__ == "__main__":
     ]
 
     for num, expected in test_cases:
-        res = is_keith_number(num)
-        print(f"Num: {num:3d} -> Keith Number? {res:<5} | Expected: {expected}")
-        assert res == expected, f"Failed for {num}"
+        assert is_keith_number(num) == expected, f"Failed for {num}"
     assert keith_numbers_up_to(100) == [14, 19, 28, 47, 61, 75]
 
-    print("\n[PASS] All Keith Number tests passed successfully!")
+    ok, trace = keith_sequence_with_status(197)
+    assert ok is True and trace == [1, 9, 7, 17, 33, 57, 107, 197]
+
+    print("[PASS] All Keith Number tests passed successfully!")
