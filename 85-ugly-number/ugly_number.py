@@ -12,18 +12,20 @@ Examples:
 
 Concepts:
 - Prime factor reduction via repeated division
-- Divisibility by 2, 3, 5
-- While loop factor elimination
+- O(n) 3-pointer dynamic programming sequence generation
+- Prime exponent decomposition (2^a * 3^b * 5^c)
 """
+
 
 def is_ugly(n: int) -> bool:
     """Check if prime factors of n are limited to 2, 3, and 5."""
     if n <= 0:
         return False
-    for p in [2, 3, 5]:
+    for p in (2, 3, 5):
         while n % p == 0:
             n //= p
     return n == 1
+
 
 def get_nth_ugly_number(n: int) -> int:
     """Find the nth ugly number in O(n) time using dynamic programming 3-pointers."""
@@ -47,6 +49,23 @@ def get_nth_ugly_number(n: int) -> int:
     return ugly[-1]
 
 
+def ugly_prime_exponents(n: int) -> tuple[int, int, int] | None:
+    """
+    Return exponents (a, b, c) such that n == (2**a) * (3**b) * (5**c),
+    or None if n is not an Ugly number.
+    """
+    if n <= 0:
+        return None
+    exps = []
+    for p in (2, 3, 5):
+        cnt = 0
+        while n % p == 0:
+            n //= p
+            cnt += 1
+        exps.append(cnt)
+    return (exps[0], exps[1], exps[2]) if n == 1 else None
+
+
 if __name__ == "__main__":
     print("=" * 50)
     print("Running Problem 85: Ugly Number Tests")
@@ -63,9 +82,11 @@ if __name__ == "__main__":
     ]
 
     for num, expected in test_cases:
-        res = is_ugly(num)
-        print(f"Num: {num:2d} -> Ugly? {res:<5} | Expected: {expected}")
-        assert res == expected, f"Failed for {num}"
+        assert is_ugly(num) == expected, f"Failed for {num}"
     assert [get_nth_ugly_number(i) for i in range(1, 11)] == [1, 2, 3, 4, 5, 6, 8, 9, 10, 12]
 
-    print("\n[PASS] All Ugly Number tests passed successfully!")
+    assert ugly_prime_exponents(30) == (1, 1, 1)
+    assert ugly_prime_exponents(1) == (0, 0, 0)
+    assert ugly_prime_exponents(14) is None
+
+    print("[PASS] All Ugly Number tests passed successfully!")
