@@ -5,18 +5,13 @@ Difficulty: Beginner / Easy
 Problem Statement:
 The n-th Motzkin number is the number of different ways of drawing non-intersecting
 chords between n points on a circle.
-Recurrence relation:
-  M(0) = 1
-  M(1) = 1
-  M(n) = M(n-1) + sum(M(k) * M(n-2-k) for k in range(n-1))
-First few Motzkin numbers:
-  1, 1, 2, 4, 9, 21, 51, 127, 323, 835, ...
+First few Motzkin numbers: 1, 1, 2, 4, 9, 21, 51, 127, 323, 835, ...
 
 Concepts:
-- Combinatorics counting
-- 1D dynamic programming memoization
-- Sequence membership test
+- O(n^2) quadratic convolution DP
+- O(n) linear recurrence: M(n) = ((2n + 1) * M(n-1) + (3n - 3) * M(n-2)) // (n + 2)
 """
+
 
 def get_motzkin_number(n: int) -> int:
     """Calculate the n-th Motzkin number using dynamic programming."""
@@ -36,22 +31,40 @@ def get_motzkin_number(n: int) -> int:
 
     return dp[n]
 
+
+def get_motzkin_linear(n: int) -> int:
+    """
+    Compute the n-th Motzkin number in O(n) time and O(1) space via:
+    (n + 2) * M(n) = (2n + 1) * M(n - 1) + 3 * (n - 1) * M(n - 2).
+    """
+    if n < 0:
+        raise ValueError("n must be non-negative")
+    if n in (0, 1):
+        return 1
+    m0, m1 = 1, 1
+    for i in range(2, n + 1):
+        nxt = ((2 * i + 1) * m1 + 3 * (i - 1) * m0) // (i + 2)
+        m0, m1 = m1, nxt
+    return m1
+
+
 def is_motzkin_number(val: int) -> bool:
     """Check if val belongs to the Motzkin sequence."""
     if val < 1:
         return False
     n = 0
     while True:
-        m = get_motzkin_number(n)
+        m = get_motzkin_linear(n)
         if m == val:
             return True
         if m > val:
             return False
         n += 1
 
+
 def motzkin_sequence(count: int) -> list[int]:
     """Generate first count Motzkin numbers starting from M(0)."""
-    return [get_motzkin_number(i) for i in range(count)]
+    return [get_motzkin_linear(i) for i in range(count)]
 
 
 if __name__ == "__main__":
@@ -71,13 +84,12 @@ if __name__ == "__main__":
     ]
 
     for n, expected in test_cases:
-        res = get_motzkin_number(n)
-        print(f"M({n}) = {res} | Expected: {expected}")
-        assert res == expected
+        assert get_motzkin_number(n) == expected
+        assert get_motzkin_linear(n) == expected
         assert is_motzkin_number(expected) is True
 
     assert is_motzkin_number(3) is False
     assert is_motzkin_number(10) is False
-    assert motzkin_sequence(6) == [1, 1, 2, 4, 9, 21]
+    assert motzkin_sequence(8) == [1, 1, 2, 4, 9, 21, 51, 127]
 
-    print("\n[PASS] All Motzkin Number tests passed successfully!")
+    print("[PASS] All Motzkin Number tests passed successfully!")
