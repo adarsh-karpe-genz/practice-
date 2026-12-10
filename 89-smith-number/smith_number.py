@@ -6,24 +6,28 @@ Problem Statement:
 A Smith Number is a composite number whose sum of digits is equal to the sum
 of digits of all its prime factors (with multiplicity).
 Examples:
-  666 -> Composite!
-         Sum of digits: 6 + 6 + 6 = 18
-         Prime factorization: 2 * 3 * 3 * 37
-         Sum of digits of factors: 2 + 3 + 3 + (3 + 7) = 18 -> True!
-  4   -> Prime factors: 2, 2 -> 2 + 2 = 4 -> True!
-  13  -> Prime (Smith numbers must be composite) -> False
+  666 -> Sum of digits: 18; factors 2 * 3 * 3 * 37 -> 2 + 3 + 3 + (3 + 7) = 18 -> True
+  4   -> Factors 2 * 2 -> 2 + 2 = 4 -> True
+  13  -> Prime -> False
 
 Concepts:
 - Prime factorization with multiplicity
 - Sum of digits helper function
-- Distinction between composite and prime numbers
+- Smith brothers (consecutive Smith pairs like 728, 729)
 """
+
 
 def sum_digits(n: int) -> int:
     """Helper to return sum of digits of n."""
-    return sum(int(d) for d in str(abs(n)))
+    total = 0
+    n = abs(n)
+    while n > 0:
+        total += n % 10
+        n //= 10
+    return total
 
-def prime_factors(n: int) -> list:
+
+def prime_factors(n: int) -> list[int]:
     """Return list of prime factors of n with multiplicity."""
     factors = []
     d = 2
@@ -36,32 +40,33 @@ def prime_factors(n: int) -> list:
         factors.append(n)
     return factors
 
+
 def is_smith_number(n: int) -> bool:
     """Check if composite number n is a Smith number."""
     if n <= 3:
         return False
     factors = prime_factors(n)
     if len(factors) <= 1:
-        return False  # Prime numbers are not Smith numbers
-    sum_orig = sum_digits(n)
-    sum_factors = sum(sum_digits(f) for f in factors)
-    return sum_orig == sum_factors
+        return False
+    return sum_digits(n) == sum(sum_digits(f) for f in factors)
+
 
 def smith_factorization_details(n: int) -> tuple[int, list[int], int]:
     """Return (sum of digits of n, prime factors, sum of digits of factors)."""
-    def _sum_digits(x: int) -> int:
-        return sum(int(d) for d in str(x))
-    factors = []
-    temp = n
-    d = 2
-    while d * d <= temp:
-        while temp % d == 0:
-            factors.append(d)
-            temp //= d
-        d += 1
-    if temp > 1:
-        factors.append(temp)
-    return _sum_digits(n), factors, sum(_sum_digits(f) for f in factors)
+    factors = prime_factors(n)
+    return sum_digits(n), factors, sum(sum_digits(f) for f in factors)
+
+
+def find_smith_brothers(start: int, end: int) -> list[tuple[int, int]]:
+    """Find consecutive pairs (n, n + 1) in [start, end] where both are Smith numbers."""
+    brothers = []
+    prev_is_smith = is_smith_number(start)
+    for x in range(start + 1, end + 1):
+        curr_is_smith = is_smith_number(x)
+        if prev_is_smith and curr_is_smith:
+            brothers.append((x - 1, x))
+        prev_is_smith = curr_is_smith
+    return brothers
 
 
 if __name__ == "__main__":
@@ -71,19 +76,19 @@ if __name__ == "__main__":
 
     test_cases = [
         (4, True),
-        (22, True),    # 2 + 2 = 4; factors: 2, 11 -> 2 + 1 + 1 = 4
-        (27, True),    # 2 + 7 = 9; factors: 3, 3, 3 -> 3 + 3 + 3 = 9
+        (22, True),
+        (27, True),
         (666, True),
-        (85, True),    # 8 + 5 = 13; factors: 5, 17 -> 5 + 1 + 7 = 13
-        (13, False),   # prime
-        (6, False),    # 6 != 2 + 3
+        (13, False),
+        (10, False),
+        (1, False),
     ]
 
     for num, expected in test_cases:
-        res = is_smith_number(num)
-        print(f"Num: {num:3d} -> Smith Number? {res:<5} | Expected: {expected}")
-        assert res == expected, f"Failed for {num}"
-    d_sum, factors, f_sum = smith_factorization_details(22)
-    assert d_sum == f_sum == 4 and factors == [2, 11]
+        assert is_smith_number(num) == expected, f"Failed for {num}"
 
-    print("\n[PASS] All Smith Number tests passed successfully!")
+    s_orig, facs, s_fac = smith_factorization_details(666)
+    assert s_orig == 18 and facs == [2, 3, 3, 37] and s_fac == 18
+    assert find_smith_brothers(700, 750) == [(728, 729)]
+
+    print("[PASS] All Smith Number tests passed successfully!")
