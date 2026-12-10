@@ -4,26 +4,19 @@ Difficulty: Beginner / Easy
 
 Problem Statement:
 The n-th Bell number, B_n, is the number of partitions of a set of size n.
-First few Bell numbers for n = 0, 1, 2, 3, 4, 5:
-  B(0) = 1
-  B(1) = 1
-  B(2) = 2
-  B(3) = 5
-  B(4) = 15
-  B(5) = 52
-Generated using the Bell Triangle.
+First few Bell numbers: 1, 1, 2, 5, 15, 52, ...
 
 Concepts:
 - Bell Triangle 2D dynamic programming
-- Combinatorics partitions
-- Sequence lookup
+- Stirling numbers of the second kind identity: B_n = sum_{k=0}^n S(n, k)
 """
+
 
 def get_bell_number(n: int) -> int:
     """Calculate the n-th Bell number using Bell Triangle."""
     if n < 0:
         raise ValueError("n must be non-negative")
-    if n == 0 or n == 1:
+    if n in (0, 1):
         return 1
 
     bell = [[0 for _ in range(n + 1)] for _ in range(n + 1)]
@@ -35,6 +28,7 @@ def get_bell_number(n: int) -> int:
             bell[i][j] = bell[i - 1][j - 1] + bell[i][j - 1]
 
     return bell[n][0]
+
 
 def is_bell_number(val: int) -> bool:
     """Check if val is a Bell number."""
@@ -49,6 +43,7 @@ def is_bell_number(val: int) -> bool:
             return False
         n += 1
 
+
 def bell_triangle_row(n: int) -> list[int]:
     """Return the nth row of Bell's triangle (Aitken's array)."""
     if n <= 0:
@@ -60,6 +55,29 @@ def bell_triangle_row(n: int) -> list[int]:
             next_row.append(next_row[-1] + val)
         row = next_row
     return row
+
+
+def stirling_second_kind(n: int, k: int) -> int:
+    """Compute Stirling number of the second kind S(n, k) via DP."""
+    if k < 0 or k > n:
+        return 0
+    if n == k or k == 1:
+        return 1
+    if k == 0:
+        return 0
+    dp = [[0] * (k + 1) for _ in range(n + 1)]
+    dp[0][0] = 1
+    for i in range(1, n + 1):
+        for j in range(1, min(i, k) + 1):
+            dp[i][j] = j * dp[i - 1][j] + dp[i - 1][j - 1]
+    return dp[n][k]
+
+
+def bell_via_stirling(n: int) -> int:
+    """Compute B(n) by summing Stirling numbers of the second kind S(n, 0..n)."""
+    if n < 0:
+        raise ValueError("n must be non-negative")
+    return sum(stirling_second_kind(n, k) for k in range(n + 1))
 
 
 if __name__ == "__main__":
@@ -77,9 +95,8 @@ if __name__ == "__main__":
     ]
 
     for n, expected in test_cases:
-        res = get_bell_number(n)
-        print(f"B({n}) = {res} | Expected: {expected}")
-        assert res == expected
+        assert get_bell_number(n) == expected
+        assert bell_via_stirling(n) == expected
         assert is_bell_number(expected) is True
 
     assert is_bell_number(3) is False
@@ -87,4 +104,4 @@ if __name__ == "__main__":
     assert bell_triangle_row(3) == [5, 7, 10, 15]
     assert bell_triangle_row(0) == [1]
 
-    print("\n[PASS] All Bell Number tests passed successfully!")
+    print("[PASS] All Bell Number tests passed successfully!")
