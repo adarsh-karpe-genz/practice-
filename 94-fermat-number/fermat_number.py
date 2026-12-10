@@ -5,30 +5,20 @@ Difficulty: Beginner / Easy
 Problem Statement:
 A Fermat number is a positive integer of the form:
   F_n = 2^(2^n) + 1, where n >= 0.
-First few Fermat numbers:
-  n = 0 -> 2^(2^0) + 1 = 2^1 + 1 = 3
-  n = 1 -> 2^(2^1) + 1 = 2^2 + 1 = 5
-  n = 2 -> 2^(2^2) + 1 = 2^4 + 1 = 17
-  n = 3 -> 2^(2^3) + 1 = 2^8 + 1 = 257
-  n = 4 -> 2^(2^4) + 1 = 2^16 + 1 = 65537
+First few Fermat numbers: 3, 5, 17, 257, 65537, ...
 
 Concepts:
-- Double exponentiation: 2**(2**n) + 1
-- Power-of-two subtraction check
-- Number theory
+- Double exponentiation: (1 << (1 << n)) + 1
+- Goldbach's theorem: product(F_0 .. F_{n-1}) == F_n - 2 (implies pairwise coprimality)
 """
+
+from math import prod
+
 
 def is_fermat_number(val: int) -> bool:
     """Check if val is of the form 2^(2^n) + 1 for n >= 0."""
-    if val < 3:
-        return False
-    # val - 1 must be a power of two: 2^(2^n)
-    target = val - 1
-    if (target & (target - 1)) != 0:
-        return False
-    # The exponent itself (bit length - 1) must be a power of 2
-    exp = target.bit_length() - 1
-    return exp > 0 and (exp & (exp - 1)) == 0
+    return get_fermat_index(val) is not None
+
 
 def fermat_sequence(count: int) -> list[int]:
     """Generate first count Fermat numbers F_n = 2^(2^n) + 1 starting from n=0."""
@@ -43,9 +33,20 @@ def get_fermat_index(val: int) -> int | None:
     if (temp & (temp - 1)) != 0:
         return None
     power_of_two = temp.bit_length() - 1
-    if (power_of_two & (power_of_two - 1)) != 0:
+    if power_of_two <= 0 or (power_of_two & (power_of_two - 1)) != 0:
         return None
     return power_of_two.bit_length() - 1
+
+
+def verify_goldbach_fermat_identity(n: int) -> bool:
+    """
+    Verify Goldbach's identity for n >= 1:
+    F_0 * F_1 * ... * F_{n-1} == F_n - 2.
+    """
+    if n < 1:
+        return False
+    seq = fermat_sequence(n + 1)
+    return prod(seq[:n]) == seq[n] - 2
 
 
 if __name__ == "__main__":
@@ -59,17 +60,17 @@ if __name__ == "__main__":
         (17, True),
         (257, True),
         (65537, True),
-        (9, False),   # 9 - 1 = 8 = 2^3, but 3 is not a power of 2
+        (9, False),
         (10, False),
-        (33, False),  # 33 - 1 = 32 = 2^5, but 5 is not a power of 2
+        (33, False),
     ]
 
     for num, expected in test_cases:
-        res = is_fermat_number(num)
-        print(f"Num: {num:5d} -> Fermat? {res:<5} | Expected: {expected}")
-        assert res == expected, f"Failed for {num}"
+        assert is_fermat_number(num) == expected, f"Failed for {num}"
     assert fermat_sequence(5) == [3, 5, 17, 257, 65537]
     assert get_fermat_index(257) == 3
     assert get_fermat_index(33) is None
+    for k in range(1, 6):
+        assert verify_goldbach_fermat_identity(k) is True
 
-    print("\n[PASS] All Fermat Number tests passed successfully!")
+    print("[PASS] All Fermat Number tests passed successfully!")
