@@ -5,31 +5,18 @@ Difficulty: Beginner / Easy
 Problem Statement:
 A Cullen number is any natural number of the form:
   C_n = n * 2^n + 1, where n >= 1.
-First few Cullen numbers:
-  n = 1 -> 1 * 2^1 + 1 = 3
-  n = 2 -> 2 * 2^2 + 1 = 9
-  n = 3 -> 3 * 2^3 + 1 = 25
-  n = 4 -> 4 * 2^4 + 1 = 65
-  n = 5 -> 5 * 2^5 + 1 = 161
+First few Cullen numbers: 3, 9, 25, 65, 161, ...
 
 Concepts:
-- Sequence generation formula
-- Search loop until generated term >= target
-- Mathematical number theory
+- Sequence generation formula n * (1 << n) + 1
+- Relationship with Woodall numbers: C_n - W_n = 2 and C_n + W_n = n * 2^(n+1)
 """
+
 
 def is_cullen_number(val: int) -> bool:
     """Check if val is of the form n * 2^n + 1 for n >= 1."""
-    if val < 3:
-        return False
-    n = 1
-    while True:
-        c = n * (2 ** n) + 1
-        if c == val:
-            return True
-        if c > val:
-            return False
-        n += 1
+    return get_cullen_index(val) is not None
+
 
 def cullen_sequence(count: int) -> list[int]:
     """Generate first count Cullen numbers n * 2^n + 1 starting from n=1."""
@@ -50,6 +37,18 @@ def get_cullen_index(c_val: int) -> int | None:
         n += 1
 
 
+def verify_cullen_woodall_identities(n: int) -> bool:
+    """
+    Verify C_n + W_n == n * 2^(n+1) and C_n - W_n == 2 for n >= 1,
+    where C_n = n*2^n + 1 and W_n = n*2^n - 1.
+    """
+    if n < 1:
+        raise ValueError("n must be >= 1")
+    c_n = n * (1 << n) + 1
+    w_n = n * (1 << n) - 1
+    return (c_n - w_n == 2) and (c_n + w_n == n * (1 << (n + 1)))
+
+
 if __name__ == "__main__":
     print("=" * 50)
     print("Running Problem 93: Cullen Number Tests")
@@ -67,11 +66,11 @@ if __name__ == "__main__":
     ]
 
     for num, expected in test_cases:
-        res = is_cullen_number(num)
-        print(f"Num: {num:3d} -> Cullen? {res:<5} | Expected: {expected}")
-        assert res == expected, f"Failed for {num}"
+        assert is_cullen_number(num) == expected, f"Failed for {num}"
     assert cullen_sequence(4) == [3, 9, 25, 65]
     assert get_cullen_index(25) == 3
     assert get_cullen_index(30) is None
+    for k in range(1, 10):
+        assert verify_cullen_woodall_identities(k) is True
 
-    print("\n[PASS] All Cullen Number tests passed successfully!")
+    print("[PASS] All Cullen Number tests passed successfully!")
