@@ -6,14 +6,14 @@ Problem Statement:
 The Padovan sequence is defined by recurrence:
   P(0) = 1, P(1) = 1, P(2) = 1
   P(n) = P(n - 2) + P(n - 3) for n >= 3
-First few terms:
-  1, 1, 1, 2, 2, 3, 4, 5, 7, 9, 12, 16, 21, 28, 37, ...
+First few terms: 1, 1, 1, 2, 2, 3, 4, 5, 7, 9, 12, ...
 
 Concepts:
 - Third-order linear recurrence
-- Plastic number connection
-- Dynamic sequence generation
+- Partial sum identity: sum_{k=0}^n P(k) == P(n + 5) - 2
+- Spiral identity: P(n) == P(n - 1) + P(n - 5) for n >= 5
 """
+
 
 def get_padovan_number(n: int) -> int:
     """Return the n-th Padovan number."""
@@ -25,6 +25,7 @@ def get_padovan_number(n: int) -> int:
         p_next = p1 + p0
         p0, p1, p2 = p1, p2, p_next
     return p2
+
 
 def is_padovan_number(val: int) -> bool:
     """Check if val belongs to the Padovan sequence."""
@@ -40,9 +41,17 @@ def is_padovan_number(val: int) -> bool:
             return True
     return False
 
+
 def padovan_sequence(count: int) -> list[int]:
     """Generate first count Padovan numbers starting from n=0."""
     return [get_padovan_number(i) for i in range(count)]
+
+
+def padovan_partial_sum(n: int) -> int:
+    """Compute sum_{k=0}^n P(k) in closed recurrence form using P(n + 5) - 2."""
+    if n < 0:
+        return 0
+    return get_padovan_number(n + 5) - 2
 
 
 if __name__ == "__main__":
@@ -65,13 +74,12 @@ if __name__ == "__main__":
     ]
 
     for n, expected in test_cases:
-        res = get_padovan_number(n)
-        print(f"P({n}) = {res} | Expected: {expected}")
-        assert res == expected
+        assert get_padovan_number(n) == expected
         assert is_padovan_number(expected) is True
 
     assert is_padovan_number(6) is False
     assert is_padovan_number(8) is False
     assert padovan_sequence(8) == [1, 1, 1, 2, 2, 3, 4, 5]
+    assert padovan_partial_sum(7) == sum(padovan_sequence(8))
 
-    print("\n[PASS] All Padovan Number tests passed successfully!")
+    print("[PASS] All Padovan Number tests passed successfully!")
