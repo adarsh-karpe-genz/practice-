@@ -3,23 +3,16 @@ Problem 111: Check Pentatope Number (4D Simplex)
 Difficulty: Beginner / Easy
 
 Problem Statement:
-A pentatope number is a number in the fifth cell of any row of Pascal's triangle
-starting with row 5. They represent 4-dimensional simplexes (hypertetrahedrons).
-Formula:
+A pentatope number represents a 4-dimensional simplex (hypertetrahedron):
   P_5(n) = n(n + 1)(n + 2)(n + 3) // 24, for n >= 1.
-First few pentatope numbers:
-  n = 1 -> 1
-  n = 2 -> 5
-  n = 3 -> 15
-  n = 4 -> 35
-  n = 5 -> 70
-  n = 6 -> 126
+First few terms: 1, 5, 15, 35, 70, 126, 210, ...
 
 Concepts:
-- 4D figurate numbers
-- Pascal's triangle diagonals
 - Binomial coefficient C(n+3, 4)
+- Binary search index inversion
+- Sum of tetrahedral numbers identity P_5(n) == sum_{k=1}^n Te(k)
 """
+
 
 def get_pentatope_number(n: int) -> int:
     """Return the n-th pentatope number."""
@@ -27,22 +20,39 @@ def get_pentatope_number(n: int) -> int:
         raise ValueError("n must be at least 1")
     return n * (n + 1) * (n + 2) * (n + 3) // 24
 
+
+def get_pentatope_index(val: int) -> int | None:
+    """Find index n >= 1 such that P_5(n) == val via binary search."""
+    if val < 1:
+        return None
+    lo, hi = 1, 1
+    while get_pentatope_number(hi) < val:
+        hi *= 2
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        p = get_pentatope_number(mid)
+        if p == val:
+            return mid
+        if p < val:
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    return None
+
+
 def is_pentatope_number(val: int) -> bool:
     """Check if val is a pentatope number."""
-    if val < 1:
-        return False
-    n = 1
-    while True:
-        p = get_pentatope_number(n)
-        if p == val:
-            return True
-        if p > val:
-            return False
-        n += 1
+    return get_pentatope_index(val) is not None
+
 
 def pentatope_sequence(count: int) -> list[int]:
-    """Generate first count pentatope numbers n(n + 1)(n + 2)(n + 3)//24 starting from n=1."""
+    """Generate first count pentatope numbers starting from n=1."""
     return [get_pentatope_number(i) for i in range(1, count + 1)]
+
+
+def verify_pentatope_tetrahedral_sum(n: int) -> bool:
+    """Verify P_5(n) == sum_{k=1}^n k*(k+1)*(k+2)//6."""
+    return get_pentatope_number(n) == sum(k * (k + 1) * (k + 2) // 6 for k in range(1, n + 1))
 
 
 if __name__ == "__main__":
@@ -61,14 +71,14 @@ if __name__ == "__main__":
     ]
 
     for n, expected in test_cases:
-        res = get_pentatope_number(n)
-        print(f"P_5({n}) = {res} | Expected: {expected}")
-        assert res == expected
+        assert get_pentatope_number(n) == expected
+        assert get_pentatope_index(expected) == n
         assert is_pentatope_number(expected) is True
+        assert verify_pentatope_tetrahedral_sum(n) is True
 
     assert is_pentatope_number(2) is False
     assert is_pentatope_number(10) is False
-    assert is_pentatope_number(50) is False
+    assert get_pentatope_index(50) is None
     assert pentatope_sequence(5) == [1, 5, 15, 35, 70]
 
-    print("\n[PASS] All Pentatope Number tests passed successfully!")
+    print("[PASS] All Pentatope Number tests passed successfully!")
