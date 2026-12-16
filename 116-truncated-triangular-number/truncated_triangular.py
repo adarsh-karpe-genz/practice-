@@ -3,27 +3,18 @@ Problem 116: Check Truncated Triangular Number
 Difficulty: Beginner / Easy
 
 Problem Statement:
-A truncated triangular number is a figurate number obtained by removing
-the vertices from an equilateral triangular grid of side n.
-Formula:
-  TT(n) = (3n^2 - 3n) // 2, for n >= 2.
-First few values for n = 2, 3, 4, 5, 6, 7:
-  n = 2 -> 3
-  n = 3 -> 9
-  n = 4 -> 18
-  n = 5 -> 30
-  n = 6 -> 45
-  n = 7 -> 63
-
-Notice: TT(n) = 3 * T(n - 1) where T(n) is the triangular number.
+A truncated triangular number removes the corners from an equilateral triangular grid:
+  TT(n) = (3n^2 - 3n) // 2 = 3 * T(n - 1), for n >= 2.
+First few values for n = 2, 3, 4, 5, 6, 7: 3, 9, 18, 30, 45, 63, ...
 
 Concepts:
 - Truncated polygon figurates
-- Tripled triangular numbers
-- Quadratic checks
+- Inverse index solver for n >= 2
+- Relation with centered hexagonal numbers: H(n) = 2 * TT(n) + 1
 """
 
 import math
+
 
 def get_truncated_triangular(n: int) -> int:
     """Return the n-th truncated triangular number for n >= 2."""
@@ -31,21 +22,34 @@ def get_truncated_triangular(n: int) -> int:
         raise ValueError("n must be at least 2")
     return (3 * n * n - 3 * n) // 2
 
-def is_truncated_triangular(val: int) -> bool:
-    """Check if val is a truncated triangular number:
-    val must be divisible by 3, and val // 3 must be a triangular number T(n - 1).
-    """
+
+def get_truncated_triangular_index(val: int) -> int | None:
+    """Return index n >= 2 such that TT(n) == val, else None."""
     if val < 3 or val % 3 != 0:
-        return False
+        return None
     t = val // 3
-    # Check if t is a triangular number: 8*t + 1 must be a square
-    disc = 8 * t + 1
+    disc = 1 + 8 * t
     r = math.isqrt(disc)
-    return r * r == disc and (-1 + r) % 2 == 0 and (-1 + r) // 2 >= 1
+    if r * r != disc or (-1 + r) % 2 != 0:
+        return None
+    k = (-1 + r) // 2
+    return k + 1 if k >= 1 else None
+
+
+def is_truncated_triangular(val: int) -> bool:
+    """Check if val is a truncated triangular number."""
+    return get_truncated_triangular_index(val) is not None
+
 
 def truncated_triangular_sequence(count: int) -> list[int]:
-    """Generate first count truncated triangular numbers 3*T(n-1) = 3n(n-1)//2 starting from n=2."""
+    """Generate first count truncated triangular numbers starting from n=2."""
     return [get_truncated_triangular(i) for i in range(2, count + 2)]
+
+
+def verify_centered_hexagonal_relation(n: int) -> bool:
+    """Verify H(n) == 2 * TT(n) + 1 where H(n) = 3n(n - 1) + 1."""
+    hex_n = 3 * n * (n - 1) + 1
+    return hex_n == 2 * get_truncated_triangular(n) + 1
 
 
 if __name__ == "__main__":
@@ -63,14 +67,14 @@ if __name__ == "__main__":
     ]
 
     for n, expected in test_cases:
-        res = get_truncated_triangular(n)
-        print(f"TT({n}) = {res} | Expected: {expected}")
-        assert res == expected
+        assert get_truncated_triangular(n) == expected
+        assert get_truncated_triangular_index(expected) == n
         assert is_truncated_triangular(expected) is True
+        assert verify_centered_hexagonal_relation(n) is True
 
     assert is_truncated_triangular(4) is False
     assert is_truncated_triangular(10) is False
-    assert is_truncated_triangular(20) is False
+    assert get_truncated_triangular_index(20) is None
     assert truncated_triangular_sequence(5) == [3, 9, 18, 30, 45]
 
-    print("\n[PASS] All Truncated Triangular Number tests passed successfully!")
+    print("[PASS] All Truncated Triangular Number tests passed successfully!")
