@@ -3,26 +3,18 @@ Problem 107: Check Pentagonal Number
 Difficulty: Beginner / Easy
 
 Problem Statement:
-A pentagonal number is a figurate number that extends the concept of triangular
-and square numbers to the pentagon (5-gon).
 The n-th pentagonal number is given by:
   P(n) = (3n^2 - n) // 2, for n >= 1.
-First few pentagonal numbers:
-  n = 1 -> 1
-  n = 2 -> 5
-  n = 3 -> 12
-  n = 4 -> 22
-  n = 5 -> 35
-  n = 6 -> 51
-  n = 7 -> 70
+First few pentagonal numbers: 1, 5, 12, 22, 35, 51, 70, ...
 
 Concepts:
 - 5-sided figurate numbers
-- Solving quadratic equation 3n^2 - n - 2*val = 0
-- Discriminant D = 1 + 24*val
+- Inverse pentagonal index solver
+- Identity: P(n) = T(n) + 2 * T(n - 1)
 """
 
 import math
+
 
 def get_pentagonal_number(n: int) -> int:
     """Return the n-th pentagonal number for n >= 1."""
@@ -30,20 +22,25 @@ def get_pentagonal_number(n: int) -> int:
         raise ValueError("n must be at least 1")
     return (3 * n * n - n) // 2
 
-def is_pentagonal_number(val: int) -> bool:
-    """Check if val is a pentagonal number:
-    3n^2 - n - 2*val = 0
-    Discriminant D = 1 + 24*val
-    n = (1 + sqrt(D)) / 6
-    """
+
+def get_pentagonal_index(val: int) -> int | None:
+    """Return index n >= 1 such that P(n) == val, else None."""
     if val < 1:
-        return False
+        return None
     disc = 1 + 24 * val
     r = math.isqrt(disc)
     if r * r != disc:
-        return False
+        return None
     numerator = 1 + r
-    return numerator % 6 == 0 and numerator // 6 >= 1
+    if numerator % 6 == 0 and numerator // 6 >= 1:
+        return numerator // 6
+    return None
+
+
+def is_pentagonal_number(val: int) -> bool:
+    """Check if val is a pentagonal number."""
+    return get_pentagonal_index(val) is not None
+
 
 def pentagonal_sequence(count: int) -> list[int]:
     """Generate first count pentagonal numbers n(3n - 1)//2 starting from n=1."""
@@ -63,6 +60,13 @@ def generalized_pentagonal_sequence(count: int) -> list[int]:
     return res
 
 
+def verify_pentagonal_triangular_identity(n: int) -> bool:
+    """Verify P(n) == T(n) + 2 * T(n - 1)."""
+    tri_n = n * (n + 1) // 2
+    tri_prev = (n - 1) * n // 2
+    return get_pentagonal_number(n) == tri_n + 2 * tri_prev
+
+
 if __name__ == "__main__":
     print("=" * 50)
     print("Running Problem 107: Pentagonal Number Tests")
@@ -79,15 +83,15 @@ if __name__ == "__main__":
     ]
 
     for n, expected in test_cases:
-        res = get_pentagonal_number(n)
-        print(f"P({n}) = {res} | Expected: {expected}")
-        assert res == expected
+        assert get_pentagonal_number(n) == expected
+        assert get_pentagonal_index(expected) == n
         assert is_pentagonal_number(expected) is True
+        assert verify_pentagonal_triangular_identity(n) is True
 
     assert is_pentagonal_number(2) is False
     assert is_pentagonal_number(10) is False
-    assert is_pentagonal_number(20) is False
+    assert get_pentagonal_index(20) is None
     assert pentagonal_sequence(5) == [1, 5, 12, 22, 35]
     assert generalized_pentagonal_sequence(6) == [1, 2, 5, 7, 12, 15]
 
-    print("\n[PASS] All Pentagonal Number tests passed successfully!")
+    print("[PASS] All Pentagonal Number tests passed successfully!")
